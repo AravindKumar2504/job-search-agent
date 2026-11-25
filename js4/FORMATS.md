@@ -83,8 +83,9 @@ The answer that counts for a board is the attempt named by its `board_status` li
 - `gone` holds one entry per gone posting.
 - In a replay, `live` is replaced by `"listed_on": "<date of the replayed answer>"`.
 - Every sentence in a claim is compared with the posting's text after whitespace normalization (any run of spaces,
-  tabs or newlines is one space). A work-authorization sentence found in the text counts as on the line when it is
-  contained in one of the claim's sentences, or contains one, after that normalization.
+  tabs or newlines is one space). A work-authorization sentence found in the text counts as on the line only when it
+  is contained in one of the claim's sentences after that normalization, so a quote cut short (a claimed "To comply
+  with U.S." for the whole export-control sentence) fails.
 
 ## `diff.json` (S3) and `verdicts.json` (S4)
 
