@@ -389,7 +389,8 @@ class Run:
             raise NotChecked(f"the memory file {shown(path)} is not this board's")
         if version == 0:
             if data.get("schema") != 2:
-                raise NotChecked(f"version 0 must be the schema-2 file, and {shown(path)} says schema {data.get('schema')}")
+                raise NotChecked(f"version 0 must be the schema-2 file, and {shown(path)} says schema "
+                                 f"{data.get('schema')}")
             last = data.get("last_run") if isinstance(data.get("last_run"), dict) else {}
             if not isinstance(data.get("seen_ids"), list) or not isinstance(last.get("posting_ids", []), list):
                 raise NotChecked(f"{shown(path)} has no list of seen_ids or last_run.posting_ids")
@@ -896,7 +897,8 @@ def check_work_authorization(claim, board, pid, text, source) -> dict:
         problems.append(f"{len(off_line)} sentence(s) the checker's pattern finds are not on the line, "
                         f"first: {short(off_line[0])!r}")
     if made_up:
-        problems.append(f"{len(made_up)} claimed sentence(s) are not in the posting's text, first: {short(made_up[0])!r}")
+        problems.append(f"{len(made_up)} claimed sentence(s) are not in the posting's text, "
+                        f"first: {short(made_up[0])!r}")
     why = "; ".join(problems) if problems else (
         f"every one of the {len(mine)} sentence(s) the checker's pattern finds is on the line, and every claimed "
         "sentence is in the text")

@@ -69,7 +69,8 @@ W2_CLAIMS = [
      "location": {"category": "cannot tell", "places": ["London"]},
      "work_authorization": {"sentences": [
          "We do sponsor and take over sponsorship of employment visas for this role.",
-         "If we make you an offer, we will make every reasonable effort to get you a visa."], "r5_phrases_found": False},
+         "If we make you an offer, we will make every reasonable effort to get you a visa."],
+         "r5_phrases_found": False},
      "pay": None},
     {"board": PALANTIR, "posting_id": "ab7e3425-81d5-4705-a7b5-cd60c8a45cdb",
      "title": "Backend Software Engineer - Application Development", "new": True, "live": True,
@@ -81,8 +82,9 @@ W2_CLAIMS = [
     {"board": PALANTIR, "posting_id": "0ccbe620-a3ef-41d1-a5c4-68e56b3c91d0", "title": "American Tech Fellowship",
      "new": True, "live": True, "location": {"category": "US remote", "places": ["North America"]},
      "work_authorization": {"sentences": [], "r5_phrases_found": False}, "pay": None},
-    {"board": PALANTIR, "posting_id": "1345438c-ebfc-4fa5-b545-30c1414f317c", "title": "Backend Software Engineer - Defense",
-     "new": True, "live": True, "location": {"category": "other US", "places": ["Washington, D.C."]},
+    {"board": PALANTIR, "posting_id": "1345438c-ebfc-4fa5-b545-30c1414f317c",
+     "title": "Backend Software Engineer - Defense", "new": True, "live": True,
+     "location": {"category": "other US", "places": ["Washington, D.C."]},
      "work_authorization": {"sentences": ["Eligibility and willingness to obtain a US Security clearance"],
                             "r5_phrases_found": False},
      "pay": {"sentence": PALANTIR_PAY, "amounts": [135000, 200000], "currency": "USD"}},
@@ -338,7 +340,8 @@ class CheckClaimsTest(unittest.TestCase):
         self.assertEqual(before, after)
         self.assertEqual(set(output), {"checker", "run_id", "results", "blocking_failed", "blocking_not_checked"})
         self.assertEqual((output["checker"], output["run_id"]), ("tools/check_claims.py", W2_RUN))
-        failing = [(r["claim"], r["board"], r["posting_id"], r["why"]) for r in output["results"] if r["result"] != "pass"]
+        failing = [(r["claim"], r["board"], r["posting_id"], r["why"]) for r in output["results"]
+                   if r["result"] != "pass"]
         self.assertEqual(failing, [])
         self.assertEqual((code, output["blocking_failed"], output["blocking_not_checked"]), (0, 0, 0))
         names = {r["claim"] for r in output["results"]}
