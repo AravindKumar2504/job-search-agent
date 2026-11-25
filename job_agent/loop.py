@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import CONTRACT_VERSION, board_state, evidence, fetch, gate, loop_report, policy, providers
+from . import CONTRACT_VERSION, board_state, evidence, fetch, gate, loop_report, memory, policy, providers
 from . import resume as resume_mod
 from .errors import BoardNoAnswer, BrokenInput, Redirected, Refused, Unverified
 from .trace import Trace
@@ -94,6 +94,9 @@ def run(*, boards_path, resume_path, state_root, runs_root, files: policy.Files,
     js1_path = Path(state_root) / board_state.JS1_FILE
     moving_js1 = False
     for board in boards + over:
+        if memory.versions(state_root, memory.stem(board.system, board.name)):
+            raise BrokenInput(f"{board.key}'s memory has moved to versioned files (PLAN.md, JS4); this loop reads only "
+                              "the old format, so it would work from a stale memory: use `python3 -m job_agent search`")
         board.state_path = files.check_read(board_state.path_for(state_root, board.system, board.name))
         board.on_disk = board_state.load(board.state_path, board.system, board.name)
         board.previous = board.on_disk

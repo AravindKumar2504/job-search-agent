@@ -14,7 +14,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import CONTRACT_VERSION, claude_judge, filter_run, gate, loop, policy, resume, watch
+from . import CONTRACT_VERSION, claude_judge, filter_run, gate, loop, plan, policy, resume, watch
+from . import search as search_mod
 from . import filter as filter_mod
 from .errors import BrokenInput, NoAnswer, Refused
 from .judges import PROMPTS, Judges
@@ -68,6 +69,21 @@ def main(argv=None) -> int:
     flt.add_argument("--filter-version", default=None, help="a FILTER.md version to apply, such as 1.0 (default: the newest)")
     flt.add_argument("--out", type=Path, default=filter_run.DEFAULT_OUT, help="where the run folder is written")
 
+    srch = commands.add_parser("search", help="layer 4 (PLAN.md): one watcher's run: fetch, diff, filter, summary, the "
+                                              "independent check, then notes and memory")
+    srch.add_argument("--worker", required=True, choices=plan.WORKERS)
+    srch.add_argument("--state", type=Path, default=DEFAULT_STATE_DIR, help="the memory and notes folder")
+    srch.add_argument("--runs", type=Path, default=DEFAULT_RUNS)
+    srch.add_argument("--replay", type=Path, help="a saved run folder whose answers are read instead of fetching; "
+                                                  "only with its own --state and --runs")
+    srch.add_argument("--label", help="what a run in its own folders is (staged, seeded, planted ...); required there")
+    srch.add_argument("--approve", metavar="REASON", help="approve the first new-format memory version of a board")
+    srch.add_argument("--changed", metavar="WHAT", help="say what changed since a refused run with the same answers")
+    srch.add_argument("--pause-before-write", type=float, default=0, metavar="SECONDS",
+                      help="a staged run only: pause between building a version and creating it")
+    for name in ("boards", "requests", "seconds", "notes"):
+        srch.add_argument(f"--max-{name}", type=int, help="lower this budget for one run (raising it is refused)")
+
     check = commands.add_parser("check-resume", help="validate a résumé and run nothing else")
     check.add_argument("path", type=Path, nargs="?", default=DEFAULT_RESUME)
     args = parser.parse_args(argv)
@@ -80,6 +96,8 @@ def main(argv=None) -> int:
             return _run_one(args)
         if args.command == "filter":
             return _filter(args)
+        if args.command == "search":
+            return _search(args)
         return _run_loop(args)
     except Refused as exc:
         print(exc, file=sys.stderr)
@@ -104,6 +122,19 @@ def _run_loop(args) -> int:
                        files=files_policy(), judges=Judges(prompt=args.prompt, model=args.model), budgets=budgets,
                        approve=args.approve or None, replay=args.replay)
     return summary["exit_code"]
+
+
+def _search(args) -> int:
+    budgets = gate.Budgets().lowered(boards=args.max_boards, requests=args.max_requests, seconds=args.max_seconds)
+    live = _same(args.state, DEFAULT_STATE_DIR) and _same(args.runs, DEFAULT_RUNS)
+    if not live and (_same(args.state, DEFAULT_STATE_DIR) or _same(args.runs, DEFAULT_RUNS)):
+        raise Refused("refused: a run in its own folders needs both its own --state and its own --runs")
+    report = search_mod.search(worker=args.worker, files=search_mod.files_policy(), state_root=args.state,
+                               runs_root=args.runs, live=live, label=args.label, approve=args.approve or None,
+                               changed=args.changed or None, replay=args.replay, pause=args.pause_before_write,
+                               budgets=budgets,
+                               notes_budget=plan.NOTES_PER_RUN if args.max_notes is None else args.max_notes)
+    return report["exit_code"]
 
 
 def _filter(args) -> int:

@@ -11,7 +11,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 KINDS = ("run_start", "board_list", "approval", "permission", "request", "answer", "no_answer", "decision",
-         "parse", "diff", "budget_stop", "judge_rule", "claude_call", "report", "state_write", "exit")
+         "parse", "diff", "budget_stop", "judge_rule", "claude_call", "report", "state_write", "exit",
+         # JS4 (PLAN.md): the search run's own lines
+         "memory_read", "notes_read", "filter", "approval_needed", "board_status", "changed", "unchanged",
+         "summary", "checker", "notes_write", "memory_write")
 
 
 class Trace:
