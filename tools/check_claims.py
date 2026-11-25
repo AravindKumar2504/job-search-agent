@@ -14,7 +14,7 @@ readers of the three systems' answers, its HTML-to-text step, its sentence split
 patterns are its own, written from js4/FORMATS.md, PLAN.md and GATE.md's field mapping, never from the agent's code.
 It never reads diff.json: new and gone are recounted from the saved answer and the memory version the trace names.
 
-Built to js4/FORMATS.md as of commit 32507ab. Where FORMATS.md leaves a gap, this file takes the most literal
+Built to js4/FORMATS.md as of commit 8823f38. Where FORMATS.md leaves a gap, this file takes the most literal
 reading it could find, as follows.
 
 1. The --state folder defaults to the "state" folder beside the run folder's parent (runs/<id> gives state/; a
@@ -51,9 +51,9 @@ reading it could find, as follows.
 9. Sentences are compared after whitespace normalization (any run of whitespace is one space). If that fails, they
    are compared again with all whitespace removed, so a tag one reader turned into a space and the other dropped
    does not make two sentences differ. An empty claimed sentence is not in the text. A work-authorization sentence
-   counts as on the line when it holds one of the claim's sentences or is held by one (FORMATS.md, 32507ab). So a
-   quote cut short where a splitter cut it counts as on the line; a quote that is not in the text, or a sentence the
-   line misses, still fails.
+   this file's pattern finds counts as on the line only when it is contained in one of the claim's sentences
+   (FORMATS.md, 8823f38). So a claimed sentence that holds it passes, even one longer than this file's sentence, and
+   a quote cut short (a claimed "To comply with U.S." for the whole export-control sentence) fails.
 10. Pay: a sentence is pay when it names salary, base pay, pay range or compensation and holds two amounts with a
     currency (a range joined by "-", an en dash, an em dash or "to", or two amounts each with a currency). An
     amounts line whose previous non-empty line is a pay heading (a pay word, no amount) is pay too, alone or joined
@@ -890,7 +890,7 @@ def check_work_authorization(claim, board, pid, text, source) -> dict:
     text_norm, text_squeezed = norm(text), squeeze(text)
     made_up = [c for c in claimed if not in_text(c, text_norm, text_squeezed)]
     usable = [c for c in claimed if norm(c)]
-    off_line = [s for s in mine if not any(holds(c, s) or holds(s, c) for c in usable)]
+    off_line = [s for s in mine if not any(holds(c, s) for c in usable)]
     found = {"sentences": mine, "not_on_the_line": off_line, "claimed_not_in_text": made_up}
     problems = []
     if off_line:

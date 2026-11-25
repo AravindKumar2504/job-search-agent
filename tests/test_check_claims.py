@@ -608,6 +608,19 @@ class CheckClaimsTest(unittest.TestCase):
         self.assertEqual(one(output, "work authorization", VERKADA, "4248001007")["result"], "pass")
         self.assertEqual(code, 0)
 
+    def test_a_claimed_sentence_longer_than_the_found_one_passes(self):
+        f = self.w2()
+        whole_item = ("This role does not offer visa sponsorship. Verkada sponsors for many other engineering roles "
+                      + EM + " see open positions at https://www.verkada.com/careers/")
+        wa = f.claim("5302623007")["work_authorization"]
+        wa["sentences"] = [wa["sentences"][0], whole_item]
+        code, output, _ = f.write().run()
+        r = one(output, "work authorization", VERKADA, "5302623007")
+        self.assertEqual(r["result"], "pass")
+        self.assertEqual(len(r["found"]["sentences"]), 3)
+        self.assertEqual(r["found"]["not_on_the_line"], [])
+        self.assertEqual(code, 0)
+
     # Pay (not blocking)
 
     def test_the_valuation_sentence_as_pay_fails_and_the_real_pay_line_passes(self):
@@ -689,6 +702,21 @@ class CheckClaimsTest(unittest.TestCase):
         self.assertEqual(len(results_for(output, "gone", OPENAI)), 99)
         self.assertEqual(one(output, "location", OPENAI, W1_CLAIMS[1]["posting_id"])["found"]["category"], "US remote")
         self.assertLess(seconds, 60)
+
+    def test_a_quote_cut_short_fails_and_the_full_sentence_passes(self):
+        posting = W1_CLAIMS[2]["posting_id"]
+        full = W1_CLAIMS[2]["work_authorization"]["sentences"][0]
+        f = w1_replay_fixture(self.tmp)
+        _, output, _ = f.write().run()
+        r = one(output, "work authorization", OPENAI, posting)
+        self.assertEqual((r["result"], r["found"]["sentences"]), ("pass", [full]))
+        f.claim(posting)["work_authorization"]["sentences"] = ["To comply with U.S."]
+        code, output, _ = f.write().run()
+        r = one(output, "work authorization", OPENAI, posting)
+        self.assertEqual(r["result"], "fail")
+        self.assertEqual(r["found"]["not_on_the_line"], [full])
+        self.assertEqual(r["found"]["claimed_not_in_text"], [])
+        self.assertEqual(code, 0)
 
     def test_pay_units_are_normalized_on_openai_compensation_lines(self):
         f = w1_replay_fixture(self.tmp)
