@@ -7,6 +7,9 @@ qualification ([VERIFICATION.md](js4/plan-review/VERIFICATION.md)). This version
 0.1 is logged under "Changes" with the review item behind it. It is committed before any JS4 code is written and
 before the first JS4 run. **Approved:** by me on 2026-11-25, as written, including the notes budget of 400.
 
+**Version 1.1, 2026-11-25:** one change, after my premortem was triggered: every run reports the temporary files a
+stopped run left in `state/` (logged under "Changes"). Approved by me on 2026-11-25.
+
 This plan extends [GATE.md](GATE.md) (JS2's budgets, exits, repeat rule, error and permission policies) and uses
 [FILTER.md](FILTER.md) version 1.1, pinned. Where they differ, this file wins for a JS4 run. It widens GATE.md in one
 place only, its read list (FILTER.md and the watchers' board lists; see "Permissions"). The agent still never applies,
@@ -40,7 +43,7 @@ python3 -m job_agent search --worker W1|W2 --state <dir> --runs <dir> [--replay 
 
 | Step | What it does | Inputs | Outputs | Permissions |
 |---|---|---|---|---|
-| S1 Read | Reads both board lists (to check they share no board), the persona, FILTER.md's version 1.1 Section 7, and for each of its boards the newest memory version; reads each file once and takes its SHA-256 from the same bytes it parses; works out whether any write will need my approval | `boards/w1.json`, `boards/w2.json`, `persona/jane-doe.json`, `FILTER.md`, `state/` | the run context: budgets, FILTER.md's version and the SHA-256 of its Section 7 v1.1, each memory version read with its SHA-256, whether approval is needed | read only |
+| S1 Read | Reads both board lists (to check they share no board), the persona, FILTER.md's version 1.1 Section 7, and for each of its boards the newest memory version; reads each file once and takes its SHA-256 from the same bytes it parses; works out whether any write will need my approval; lists any temporary file a stopped run left in `state/` (version 1.1) | `boards/w1.json`, `boards/w2.json`, `persona/jane-doe.json`, `FILTER.md`, `state/` | the run context: budgets, FILTER.md's version and the SHA-256 of its Section 7 v1.1, each memory version read with its SHA-256, whether approval is needed | read only |
 | S2 Fetch | One GET per board through GATE.md's allow-list, one retry for a transient failure; every answer saved with its SHA-256; a board with no answer at all (timeout, DNS) is unverified with the reason | its board list | `runs/<id>/boards/<system>-<name>/attempt-<n>.json.gz` and `.meta.json`; `runs/<id>/trace.jsonl` | GET to the three allow-listed hosts and paths; writes inside `runs/<id>/` |
 | S3 Diff | Parses each verified answer and compares it with the memory version read: new, gone, still listed | the saved answers, the memory versions read | `runs/<id>/diff.json`: each id with its source (the answer's SHA-256, or the memory version and the run that first saw it) | read; writes inside `runs/<id>/` |
 | S4 Filter | FILTER.md v1.1 on every posting of each verified answer | the saved answers, FILTER.md v1.1, the persona | `runs/<id>/verdicts.json`: fate, rules, quotes, score; kept, rejected and "I cannot tell" | read; writes inside `runs/<id>/` |
@@ -48,7 +51,7 @@ python3 -m job_agent search --worker W1|W2 --state <dir> --runs <dir> [--replay 
 | S6 Check | Starts the independent checker, `python3 -I tools/check_claims.py runs/<id> --state <dir>`, which reads only the saved answers, the trace, the memory versions read, the persona, FILTER.md's phrase lists and the summary, never imports the agent's code, and prints its results as JSON | S1 to S5's files | `runs/<id>/evidence.json`, `evidence.md`, written by the watcher, with the checker's SHA-256, its exit and its output's SHA-256 in the trace | starts that one process, with a 60-second limit; writes inside `runs/<id>/` |
 | S7 Notes | Only if every blocking claim passed and any approval needed is given: adds this run's notes to the shared notes by the revision rule | S3, S4, S6, the newest notes version | a new notes version in `state/` | creates a new notes version in `state/`, never changes one |
 | S8 Remember | Only if S7 wrote this run's notes (or none were due): creates the next memory version of each verified board by the revision rule | S1's versions, S3, S6, S7 | a new memory version per verified board in `state/` | creates a new memory version in `state/`, never changes one; my `--approve` for each board's first version (the move from the old format) |
-| S9 Report | Writes the report: the exit first, with every reason, then what was written and what was not | everything above | `runs/<id>/report.json`, `report.md`, the trace's exit line | writes inside `runs/<id>/` |
+| S9 Report | Writes the report: the exit first, with every reason, then what was written and what was not, and any temporary file a stopped run left in `state/` (version 1.1) | everything above | `runs/<id>/report.json`, `report.md`, the trace's exit line | writes inside `runs/<id>/` |
 
 ## Dependencies
 
@@ -184,6 +187,9 @@ the first in this order wins.
 
 - JS4's "finished" drops GATE.md's condition that every new posting has Claude's verdict, because no JS4 step calls
   Claude. JS4 does not use the loop's Claude step at all.
+- **A leftover temporary file never stops a run** (version 1.1): nothing reads it, since a version is only a file named
+  `<base>.v<N>.json`, and a JS4 run never removes a file in `state/`. S1 lists it in the trace and S9's report names it
+  for me.
 - **A failed check is not retried as it is.** After a refusal the run stops. A later run whose answers' SHA-256s and
   code fingerprint (both in the trace) equal those of the last refused run is refused-evidence as unchanged, unless I
   pass `--changed "<what changed>"`, which the trace records.
@@ -233,6 +239,12 @@ runs above put the pause exactly between building a version and creating it.
 ## Changes
 
 Nothing above is edited to look as if it was known from the start. Version 0.1 is commit `4ae45c8`.
+
+**Version 1.1, 2026-11-25, after my premortem** ([js4/PREMORTEM.md](js4/PREMORTEM.md), triggered in
+`runs/demos/js4-premortem/`): a run stopped between creating its notes and creating its memory leaves its temporary
+file in `state/`, and no step reported it. S1 now lists such files in the trace and S9's report names them; nothing
+removes them. The first live run, set for 2026-11-26 at 12:05 AM ET, runs under version 1.0; the code for 1.1 comes
+after it.
 
 **Version 1.0, 2026-11-25, from review 1 and my verification:**
 
