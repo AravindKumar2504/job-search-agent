@@ -498,9 +498,12 @@ def _remember(c, read) -> None:
             raise Refused(f"refused: version {new['version']} of {board.key} would lose memory: "
                           + "; ".join(problems))
         if mem.version == 0 and mem.data is not None:
-            carried = sum(1 for e in new["seen"].values() if e["label"] == memory.CARRIED)
+            labels = [e["label"] for e in new["seen"].values()]
             trace.add("approval", board=board.key, reason=c["approve"], covers="schema 2 (version 0) to schema 3 "
-                      "(version 1)", seen_ids=len(new["seen"]), rebuilt=len(new["seen"]) - carried, carried=carried,
+                      "(version 1)", seen_ids=len(labels),
+                      rebuilt=sum(1 for label in labels if label.startswith("rebuilt from")),
+                      carried=sum(1 for label in labels if label == memory.CARRIED),
+                      from_this_answer=sum(1 for label in labels if label == "answer"),
                       pending_claude_not_carried=len(mem.data.get("pending_claude") or []))
         path = memory.path_for(c["state_root"], memory.stem(board.system, board.name), new["version"])
         try:

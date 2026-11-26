@@ -144,6 +144,9 @@ class SearchTest(unittest.TestCase):
             self.assertIn(kind, kinds)
         self.assertLess(kinds.index("checker"), kinds.index("notes_write"))  # notes only after the check
         self.assertLess(kinds.index("notes_write"), kinds.index("memory_write"))
+        approval = next(e for e in self.trace(report) if e["kind"] == "approval" and e["board"] == "ashby-acme")
+        self.assertEqual((approval["seen_ids"], approval["rebuilt"], approval["carried"], approval["from_this_answer"]),
+                         (4, 2, 1, 1))
 
     def test_the_deliberate_failure_board_leaves_the_run_incomplete_and_its_memory_untouched(self):
         lists = dict(W2)
