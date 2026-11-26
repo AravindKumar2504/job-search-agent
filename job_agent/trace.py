@@ -14,7 +14,7 @@ KINDS = ("run_start", "board_list", "approval", "permission", "request", "answer
          "parse", "diff", "budget_stop", "judge_rule", "claude_call", "report", "state_write", "exit",
          # JS4 (PLAN.md): the search run's own lines
          "memory_read", "notes_read", "filter", "approval_needed", "board_status", "changed", "unchanged",
-         "summary", "checker", "notes_write", "memory_write")
+         "summary", "checker", "notes_write", "memory_write", "leftovers")
 
 
 class Trace:

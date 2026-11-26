@@ -292,5 +292,11 @@ def create(path: Path, data: dict, files, pause: float = 0, sleep=None) -> str:
     return hashlib.sha256(body).hexdigest()
 
 
+def leftovers(state_root: Path) -> list:
+    """The temporary files a stopped run left in state/ (PLAN.md v1.1). Nothing reads them: a version is only a file
+    named <base>.v<N>.json. They are listed for the report and never removed."""
+    return sorted(p.name for p in Path(state_root).glob(".*.tmp-*") if p.is_file())
+
+
 def path_for(state_root: Path, base: str, version: int) -> Path:
     return Path(state_root) / f"{base}.v{version}.json"

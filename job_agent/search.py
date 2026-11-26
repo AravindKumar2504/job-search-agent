@@ -183,11 +183,14 @@ def search(*, worker: str, files: policy.Files, state_root: Path, runs_root: Pat
     trace.add("notes_read", version=notes_read.version, file=files.shown(notes_read.path), sha256=notes_read.sha256)
     trace.add("filter", filter_version=plan.FILTER_VERSION, section7_sha256=section7_sha)
     trace.add("approval_needed", boards=needs_approval, given=bool(approve), reason=approve or None)
+    leftover = memory.leftovers(state_root)
+    trace.add("leftovers", files=leftover, why="temporary files a stopped run left in state/; nothing reads them, "
+              "and a JS4 run never removes a file there (PLAN.md v1.1)")
     context = {"run_id": run_id, "started": started, "worker": worker, "source": source, "run_dir": run_dir, "trace": trace,
                "files": files, "state_root": Path(state_root), "runs_root": Path(runs_root), "live": live,
                "replay": replay, "approve": approve, "changed": changed, "pause": pause, "sleep": sleep, "now": now,
                "budgets": budgets, "notes_budget": notes_budget, "boards": boards, "over": over, "reads": reads,
-               "notes_read": notes_read, "needs_approval": needs_approval, "profile": profile, "rules": rules,
+               "notes_read": notes_read, "needs_approval": needs_approval, "leftovers": leftover, "profile": profile, "rules": rules,
                "section7_sha": section7_sha, "history_root": Path(history_root), "checker": checker,
                "code_sha": code_sha, "monotonic": monotonic, "clock_start": clock_start, "get": get,
                "outcome": {"stale": [], "evidence": [], "budget": [], "error": None, "written": {}}}
@@ -539,7 +542,7 @@ def _report(c) -> dict:
               "boards": [{"board": b.key, "status": b.status, "reason": b.reason,
                           "memory_version_read": c["reads"][b.key].version} for b in c["boards"]],
               "answers": c.get("answers", {}), "code_sha256": c["code_sha"],
-              "written": out["written"],
+              "written": out["written"], "leftover_temporary_files": c["leftovers"],
               "evidence": {"blocking_failed": evidence_data.get("blocking_failed"),
                            "blocking_not_checked": evidence_data.get("blocking_not_checked")}}
     _write_json(files, run_dir / "report.json", report)
@@ -548,7 +551,9 @@ def _report(c) -> dict:
     md = [f"Exit: {status} (code {code})." + (" " + " ".join(_cell(r) for r in reasons) if reasons else ""), "",
           f"# Run {c['run_id']} ({c['worker']})", "", f"- Source: {_cell(c['source'])}",
           f"- Notes written: {'version ' + str(written['notes']) if written.get('notes') is not None else 'none'}",
-          f"- Memory written: {memory_line}"]
+          f"- Memory written: {memory_line}",
+          "- Temporary files a stopped run left in `state/` (nothing reads them; not removed): "
+          + (", ".join(f"`{name}`" for name in c["leftovers"]) or "none")]
     for b in c["boards"]:
         md.append(f"- {b.key}: {b.status}{' (' + _cell(b.reason) + ')' if b.reason else ''}")
     files.check_write(run_dir / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
@@ -563,6 +568,9 @@ def _screen(report: dict) -> list:
     lines += [f"  {r}" for r in report["exit"]["reasons"]]
     lines.append(f"Run {report['run_id']}: notes {report['written'].get('notes', 'none')}, memory "
                  f"{report['written'].get('memory', 'none')}.")
+    if report.get("leftover_temporary_files"):
+        lines.append("Temporary files a stopped run left in state/ (not removed): "
+                     + ", ".join(report["leftover_temporary_files"]))
     return lines
 
 

@@ -243,8 +243,9 @@ Nothing above is edited to look as if it was known from the start. Version 0.1 i
 **Version 1.1, 2026-11-25, after my premortem** ([js4/PREMORTEM.md](js4/PREMORTEM.md), triggered in
 `runs/demos/js4-premortem/`): a run stopped between creating its notes and creating its memory leaves its temporary
 file in `state/`, and no step reported it. S1 now lists such files in the trace and S9's report names them; nothing
-removes them. The first live run, set for 2026-11-26 at 12:05 AM ET, runs under version 1.0; the code for 1.1 comes
-after it.
+removes them. The live run set for 2026-11-26 at 12:05 AM ET started at 12:11 AM, when the computer had no
+network: every board was unverified after one retry and nothing was written (`runs/2026-11-26T051113.853509Z-W1`,
+`runs/2026-11-26T051113.854261Z-W2`). It ran under version 1.0; the code for 1.1 came after it.
 
 **Version 1.0, 2026-11-25, from review 1 and my verification:**
 

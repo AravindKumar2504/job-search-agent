@@ -212,6 +212,20 @@ class SearchTest(unittest.TestCase):
         self.assertEqual(json.loads(path.read_text(encoding="utf-8")), data)
         self.assertEqual([p.name for p in self.state.glob(".*")], [])
 
+    def test_a_stopped_runs_temporary_file_is_reported_and_never_removed(self):
+        """PLAN.md v1.1, after the premortem: nothing reads a leftover temporary file, and the report names it."""
+        leftover = self.state / ".ashby-acme.v1.json.tmp-9665-94585ff8"
+        leftover.write_text("{}", encoding="utf-8")
+        report = self.run_search()
+        self.assertEqual(report["exit"]["status"], plan.FINISHED, report["exit"])
+        self.assertEqual(report["leftover_temporary_files"], [leftover.name])
+        self.assertTrue(leftover.exists())
+        self.assertEqual(self.versions("ashby-acme"), [1])  # the real version was created as usual
+        lines = [e for e in self.trace(report) if e["kind"] == "leftovers"]
+        self.assertEqual(lines[0]["files"], [leftover.name])
+        md = (self.runs / report["run_id"] / "report.md").read_text(encoding="utf-8")
+        self.assertIn(leftover.name, md)
+
     def test_a_version_that_would_lose_memory_is_listed_with_every_loss(self):
         read = memory.read_memory(self.state, "ashby", "acme", self.files)
         new = memory.next_memory(read, "ashby", "acme", {"run_id": "r", "started_at": "t", "written_at": "t",

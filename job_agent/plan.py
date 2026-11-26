@@ -4,7 +4,7 @@ GATE.md still owns the boards, requests and wall-clock budgets (job_agent/gate.p
 there. Claude calls are 0 because no JS4 step calls a model.
 """
 
-PLAN_VERSION = "1.0"
+PLAN_VERSION = "1.1"
 WORKERS = ("W1", "W2")
 CLAUDE_CALLS = 0
 NOTES_PER_RUN = 400
