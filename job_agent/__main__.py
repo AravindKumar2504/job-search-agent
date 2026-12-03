@@ -1,4 +1,4 @@
-"""Command line: python3 -m job_agent run | run-one | filter | check-resume.
+"""Command line: python3 -m job_agent run | run-one | filter | check-resume | private.
 
 run      the loop over the boards in boards.json (GATE.md). Exit 0 finished, 1 incomplete,
          4 budget-exhausted, 2 broken input, 3 refused.
@@ -6,6 +6,8 @@ run-one  layer 1's watch of the one OpenAI board (CONTRACT.md), kept as it was. 
          1 no answer, 2 broken input, 3 refused.
 filter   layer 3 (JS3): FILTER.md's filter on the newest saved answer of each board, offline. Writes
          js3/filter-run/<UTC time>/ (verdicts.json, report.md). Exit 0 done, 2 broken input, 3 refused.
+private  private mode on the author's real profile (PERSONAL.md), only with --private-dir. Its run
+         exits as `run` does.
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ from . import search as search_mod
 from . import filter as filter_mod
 from .errors import BrokenInput, NoAnswer, Refused
 from .judges import PROMPTS, Judges
+from .personal import cli as personal_cli
 
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_RESUME = REPO / "persona" / "jane-doe.json"
@@ -86,6 +89,7 @@ def main(argv=None) -> int:
 
     check = commands.add_parser("check-resume", help="validate a résumé and run nothing else")
     check.add_argument("path", type=Path, nargs="?", default=DEFAULT_RESUME)
+    personal_cli.add_parser(commands)
     args = parser.parse_args(argv)
     try:
         if args.command == "check-resume":
@@ -98,6 +102,8 @@ def main(argv=None) -> int:
             return _filter(args)
         if args.command == "search":
             return _search(args)
+        if args.command == "private":
+            return personal_cli.main(args)
         return _run_loop(args)
     except Refused as exc:
         print(exc, file=sys.stderr)
