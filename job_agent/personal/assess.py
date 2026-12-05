@@ -11,7 +11,8 @@ Where a posting lands, decided in this order:
 2. blocked: one of the five blockers below, each shown with the posting's own words. Every one that applies is
    recorded; the digest lists blocked postings with their quotes, so none disappears.
 3. a catch: something that makes the role a worse bet but not an impossible one (a senior title, an internship,
-   a place outside the list, more years than the profile has, an off-target specialty, a hedged status sentence).
+   a place outside the list, more years than the profile has, an off-target specialty, a hedged status sentence,
+   or a title with no software word (CODE_TITLE_WORDS) whose text names none of the profile's skills).
    Ranked below the fits, with the reason; never dropped (the kit's soft-versus-hard idea).
 4. fits: none of the above. The line says why it fits.
 
@@ -160,7 +161,14 @@ ROLE_NOUNS = ("Specialist", "Sourcer", "Recruiter", "Manager", "Director", "Anal
 # "Developer" is not one of them: "Developer Relations" and "Developer Growth" are not software roles (seen 2026-11-21).
 SOFTWARE_WORDS = ("Software", "Backend", "Back-end", "Back End", "Full Stack", "Full-Stack", "Fullstack", "SWE", "SDE",
                   "Member of Technical Staff")
-EARLY_TITLE = ("New Grad", "New Graduate", "Early Career", "Entry Level", "Entry-Level", "Junior", "University Grad",
+# A title with one of these names a software job even when the text names none of the profile's skills (some large
+# employers' software postings name no language at all, seen 2026-12-03). A title with none of them whose text also
+# names none of the skills is a catch to check, not a fit: "Controls Engineer", "PCB Layout Engineer" and
+# "Environmental Health & Safety Engineer" (all seen 2026-12-03) are engineering, but not software.
+CODE_TITLE_WORDS = SOFTWARE_WORDS + ("Developer", "Programmer", "Forward Deployed", "Platform", "Infrastructure",
+                                     "Infra", "DevOps", "Site Reliability", "SRE", "Cloud", "AI", "LLM", "Agent",
+                                     "Agents", "Agentic")
+EARLY_TITLE =("New Grad", "New Graduate", "Early Career", "Entry Level", "Entry-Level", "Junior", "University Grad",
                "University Graduate", "Recent Graduate", "Recent Grad", "Campus", "Graduate", "Associate")
 EARLY_TEXT = ("new grad", "new graduate", "recent graduate", "early career", "early-career", "entry-level",
               "entry level", "university graduate")
@@ -208,8 +216,12 @@ def assess(posting: dict, profile: dict, today: date) -> dict:
     notes = graduation_notes(said)
     if fits_place is True and "not stated" in where:
         notes.append(where)
+    if not any(has_word(title, w) for w in CODE_TITLE_WORDS) and not skills_named(title, text, profile):
+        catches.append({"catch": "not clearly software",
+                        "why": "the title has no software word and the text names none of your skills: check that "
+                               "it is a software role"})
     fits = fit_reasons(title, text, said, profile, asked)
-    place = "blocked" if blockers else "catch" if catches else "fits"
+    place ="blocked" if blockers else "catch" if catches else "fits"
     return {"place": place, "why": "", "blockers": blockers, "catches": catches, "fits": fits, "notes": notes,
             "where": where}
 
@@ -394,13 +406,18 @@ def fit_reasons(title: str, text: str, said: list, profile: dict, asked) -> list
         reasons.append("text asks for new or recent grads")
     if asked:
         reasons.append(f'asks "{asked[2]}"')
-    skills = [s for s in profile["preferences"]["skills"] if _skill_in(text + " " + title, s)][:5]
+    skills = skills_named(title, text, profile)[:5]
     if skills:
         reasons.append(", ".join(skills))
     if any(_POSITIVE_SPONSOR.search(s) and any(has_word(s, v) for v in _VISA_WORDS)
            and not any(p.search(s) for p in NO_SPONSORSHIP) and not s.rstrip().endswith("?") for s in said):
         reasons.append("mentions visa sponsorship")
     return reasons
+
+
+def skills_named(title: str, text: str, profile: dict) -> list:
+    """The profile's skills (preferences.skills) that the title or the text names, in the profile's order."""
+    return [s for s in profile["preferences"]["skills"] if _skill_in(text + " " + title, s)]
 
 
 def _skill_in(text: str, skill: str) -> bool:

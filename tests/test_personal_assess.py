@@ -223,7 +223,8 @@ class LaneAndCatchTest(unittest.TestCase):
         self.assertEqual(judge(title="Technical Sourcer, Engineering")["place"], "outside")
         self.assertEqual(judge(title="Technical Sourcer, Engineer Hiring")["place"], "outside")
         self.assertEqual(judge(title="Example Venture, AI Growth Engineer (New Grad)")["place"], "fits")
-        self.assertEqual(judge(title="High Performance Compute (HPC) Storage Engineer")["place"], "fits")
+        self.assertEqual(judge("We run Kubernetes storage at scale.",
+                               title="High Performance Compute (HPC) Storage Engineer")["place"], "fits")
         self.assertEqual(judge(title="Developer Relations, Platform")["place"], "outside")
 
     def test_catches_rank_low_with_the_reason_and_are_never_dropped(self):
@@ -239,6 +240,24 @@ class LaneAndCatchTest(unittest.TestCase):
         self.assertIn("5+ years", verdict["catches"][0]["why"])
         verdict = judge(location="Chicago, IL")
         self.assertEqual([c["catch"] for c in verdict["catches"]], ["location"])
+
+    def test_no_software_word_in_the_title_and_none_of_your_skills_in_the_text_is_a_catch(self):
+        for title in ("Controls Engineer, Building Systems", "PCB Layout Engineer",
+                      "Environmental Health & Safety Engineer"):  # the kinds seen 2026-12-03
+            with self.subTest(title=title):
+                verdict = judge("You will own design reviews across our sites.", title=title)
+                self.assertEqual(verdict["place"], "catch")
+                self.assertEqual([c["catch"] for c in verdict["catches"]], ["not clearly software"])
+                self.assertIn("check that it is a software role", verdict["catches"][0]["why"])
+
+    def test_a_software_title_or_one_of_your_skills_is_enough_to_fit(self):
+        # Some employers' software postings name no language at all (seen 2026-12-03), so the title is enough.
+        for title in ("Software Engineer, Growth", "Forward Deployed Engineer", "Platform Engineer",
+                      "Applied AI Engineer"):
+            with self.subTest(title=title):
+                self.assertEqual(judge("You will build our product.", title=title)["place"], "fits")
+        verdict = judge("You will build payment services in Python.", title="Payments Engineer")
+        self.assertEqual((verdict["place"], verdict["catches"]), ("fits", []))
 
     def test_a_blocker_wins_over_a_catch_and_both_are_kept(self):
         verdict = judge("No sponsorship.", title="Senior Software Engineer")
