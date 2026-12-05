@@ -7,7 +7,7 @@ FILTER.md v1.0's wrong versions (Section 4, W1 to W7) and further mistakes in th
 "MCP" are mistakes in the JS3 MCP server (job_agent/mcp_server.py). The copy lives in a temporary folder, so the
 repo itself is never touched. A mutant is "caught" when a test fails.
 
-Usage (from the repo root):  python3 tools/mutants.py
+Usage (from the repo root):  python3 tools/mutants.py   (add --baseline-only to check just the unbroken copy)
 Exit 0 when every mutant is caught, 1 when one survives, 2 when the unbroken copy fails or a
 mutant's target text is not found exactly once.
 
@@ -24,11 +24,27 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-# runs/: the rule's tests read the real baseline response; labels/ and tools/: the selection and label tests;
-# experiment/: the Claude judge's tests copy Claude Code's real init event from a saved call.
-# js3/mcp: the MCP client tests run the copied lesson 8 server and read the committed transcripts.
-COPIED = ("job_agent", "tests", "persona", "runs", "labels", "tools", "prompts", "experiment", "js3/mcp")
-COPIED_FILES = ("GATE.md", "boards.json", "FILTER.md")  # test_gate.py reads GATE.md; the JS3 filter reads FILTER.md
+
+
+def tracked_files() -> list:
+    """Every file git tracks, as paths relative to the repo.
+
+    The tests read committed files from all over the repo (saved answers in runs/, labels/, js3/ kits, PLAN.md,
+    GATE.md, FILTER.md ...). A hand-kept list of folders fell behind once: JS4's tests needed js3/filter-run/ and
+    PLAN.md, which the old list left out, so the unbroken copy failed. Copying what git tracks keeps the copy
+    equal to a fresh clone, and an untracked file a test depends on fails here as it would in a clone.
+    """
+    out = subprocess.run(["git", "ls-files", "-z"], cwd=REPO, capture_output=True, check=True).stdout
+    return [name for name in out.decode("utf-8").split("\0") if name]
+
+
+def copy_tracked(work: Path) -> int:
+    names = tracked_files()
+    for name in names:
+        target = work / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO / name, target)
+    return len(names)
 
 # (label, file, old text, new text)
 MUTANTS = [
@@ -270,10 +286,13 @@ def run_tests(work: Path) -> subprocess.CompletedProcess:
 def main() -> int:
     work = Path(tempfile.mkdtemp(prefix="job-agent-mutants-"))
     try:
-        for item in COPIED:
-            shutil.copytree(REPO / item, work / item, ignore=shutil.ignore_patterns("__pycache__"))
-        for item in COPIED_FILES:
-            shutil.copy2(REPO / item, work / item)
+        copied = copy_tracked(work)
+        print(f"copied the {copied} tracked files")
+        if "--baseline-only" in sys.argv[1:]:  # check only that the unbroken copy passes
+            baseline = run_tests(work)
+            print("unbroken copy passes" if baseline.returncode == 0 else
+                  "the unbroken copy FAILS its tests:\n" + baseline.stderr[-3000:])
+            return 0 if baseline.returncode == 0 else 2
         for label, file, old, new in MUTANTS:
             text = (work / file).read_text(encoding="utf-8")
             if text.count(old) != 1:
