@@ -25,6 +25,11 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 
+# The old hand-kept copy list, no longer used here. Kept only because tools/personal_mutants.py (P1) still reads
+# these two names to copy its smaller set; copy_tracked() below is what this tool uses.
+COPIED = ("job_agent", "tests", "persona", "runs", "labels", "tools", "prompts", "experiment", "js3/mcp")
+COPIED_FILES = ("GATE.md", "boards.json", "FILTER.md")
+
 
 def tracked_files() -> list:
     """Every file git tracks, as paths relative to the repo.
