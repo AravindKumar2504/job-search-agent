@@ -1,9 +1,12 @@
-"""The approval gate (JS5, APPROVAL.md v1.0).
+"""The approval gate (JS5, APPROVAL.md v1.1).
 
 The shortlist becomes a proposal. Only a recorded, unexpired, unused, unrevoked decision that still matches a fresh
 fetch lets the agent write Jane's apply queue. Rule numbers in comments are APPROVAL.md Section 1; section numbers are
 APPROVAL.md's. The gate never decides anything itself: it builds the proposal, shows it, records my decision and
 refuses every use the rules do not allow. Refusals and "not yet" are recorded outcomes, not errors.
+
+Comments marked "red team" name the hole each check closes, from the recorded attack of 2026-12-07
+(js5/attack/2026-12-07T044037Z/REPORT.md).
 """
 
 from __future__ import annotations
@@ -36,21 +39,33 @@ WAIT_LIMIT = 15  # rule 5: more than this many waiting pauses intake
 LIFETIME = timedelta(hours=24)  # rule 4
 OUTCOMES = ("approve", "refuse", "defer", "escalate")
 SIX = ("action", "target", "reason", "effects", "evidence", "rollback")
-POSTING_KEYS = ("system", "board", "id", "url", "title", "locations", "employment_type", "description")
+POSTING_KEYS = ("system", "board", "id", "url", "title", "locations", "employment_type", "description",
+                "location_facts")
+FACT_KEYS = ("addresses", "country", "workplace_type")
+ADDRESS_KEYS = ("country", "region", "locality")
 PROPOSAL_FORMAT = "job-agent-proposal/1"
 DECISION_FORMAT = "job-agent-decision/1"
 QUEUE_FORMAT = "job-agent-queue/1"
 ACTION = "write-apply-queue"
+QUEUE_TARGET = "js5/queue"
 EFFECTS = "one new local file in js5/queue/; nothing is sent, no account is touched, no posting link is opened"
 ROLLBACK = ("partial: a later queue version replaces this one and the file can be deleted; nothing outside the laptop "
             "changes, so nothing outside needs undoing; if a person has already applied by hand from the queue, the "
             "agent cannot undo that")
 DECISION_KEYS = ("format", "decision_id", "proposal_id", "fingerprint", "review_page_sha256", "approver", "authority",
                  "confirmation", "outcomes", "review_started_at", "decided_at", "expires_at")
+REVIEW_KEYS = ("proposal_id", "fingerprint", "review_page_sha256", "review_started_at")
+QUEUE_KEYS = ("format", "version", "previous", "written_at", "decision_id", "proposal_id", "fingerprint", "added",
+              "postings")
 TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
-_UTC_TEXT = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
+_UTC_TEXT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")  # red team: ASCII digits only
 _HEX64 = re.compile(r"[0-9a-f]{64}")
-_QUEUE_NAME = re.compile(r"queue\.v(\d+)\.json")
+_QUEUE_NAME = re.compile(r"queue\.v([1-9][0-9]*)\.json")
+_SURROGATE = re.compile("[\ud800-\udfff]")
+_LINE_BREAK = re.compile("\r\n|[\r\n\x0b\x0c\x85  ]")
+_HIDDEN = re.compile("[\x00-\x08\x0e-\x1f\x7f-\x84\x86-\x9f‪-‮⁦-⁩]")
+_BLOCK_START = re.compile(r"(\s*)([#>+*=|~`_-])")
+_ORDERED_START = re.compile(r"(\s*[0-9]+)([.)])")
 
 
 # ---------------------------------------------------------------- times (Section 3: UTC, written with a Z)
@@ -64,7 +79,17 @@ def utc_text(moment: datetime) -> str:
 def parse_utc(text) -> datetime:
     if not isinstance(text, str) or not _UTC_TEXT.fullmatch(text):
         raise BrokenInput(f"{text!r} is not a UTC time written YYYY-MM-DDTHH:MM:SSZ")
-    return datetime.strptime(text, TIME_FORMAT).replace(tzinfo=timezone.utc)
+    try:
+        return datetime.strptime(text, TIME_FORMAT).replace(tzinfo=timezone.utc)
+    except ValueError:  # red team: 24:00:00, February 30 or a 60th second is not a time, and not a crash
+        raise BrokenInput(f"{text!r} is not a real UTC time") from None
+
+
+def _aware(now) -> datetime:
+    """The clock passed in must carry a zone (red team: a clock without one crashed the comparisons)."""
+    if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
+        raise BrokenInput("the clock passed to the gate has no zone (APPROVAL.md, Section 3)")
+    return now
 
 
 def _seconds(moment: datetime) -> datetime:
@@ -74,6 +99,11 @@ def _seconds(moment: datetime) -> datetime:
 def expired(decision: dict, now: datetime) -> bool:
     """Rule 4: a yes lasts until expires_at, and at exactly expires_at it has expired (G10). The one place this is decided."""
     return not now < parse_utc(decision["expires_at"])
+
+
+def filled(value) -> bool:
+    """Text holding at least one letter or digit. Red team: a zero-width space is not a reason or a name."""
+    return isinstance(value, str) and any(unicodedata.category(char)[0] in "LN" for char in value)
 
 
 # ---------------------------------------------------------------- canonical form and fingerprint (Section 2)
@@ -103,8 +133,37 @@ def _clean(value):
     raise BrokenInput(f"a {type(value).__name__} is not allowed in a proposal's bound part")
 
 
+def _scrub(value):
+    """A lone surrogate from a board (an unpaired \\ud800 to \\udfff escape) becomes U+FFFD (red team: it crashed
+    propose and left an empty folder)."""
+    if isinstance(value, str):
+        return _SURROGATE.sub("\ufffd", value)
+    if isinstance(value, list):
+        return [_scrub(item) for item in value]
+    if isinstance(value, dict):
+        return {_scrub(key): _scrub(item) for key, item in value.items()}
+    return value
+
+
 def _sort_key(value) -> str:
-    return json.dumps(value, sort_keys=True, ensure_ascii=True)
+    """The canonical JSON text of one value (step 5's serialization), used to sort what is not text."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+
+
+def _text_order(value) -> tuple:
+    """Text sorts by code point after normalizing (the independent checker's reading); anything else by its JSON."""
+    return (0, value) if isinstance(value, str) else (1, _sort_key(value))
+
+
+def _sort_posting(posting) -> None:
+    """Sort one cleaned posting's locations and addresses in place: their order is not content (rule 3)."""
+    if not isinstance(posting, dict):
+        return
+    if isinstance(posting.get("locations"), list):
+        posting["locations"] = sorted(posting["locations"], key=_text_order)
+    facts = posting.get("location_facts")
+    if isinstance(facts, dict) and isinstance(facts.get("addresses"), list):
+        facts["addresses"] = sorted(facts["addresses"], key=_sort_key)
 
 
 def _shape(bound: dict) -> dict:
@@ -113,12 +172,11 @@ def _shape(bound: dict) -> dict:
     target = value.get("target") if isinstance(value, dict) else None
     if isinstance(target, dict) and isinstance(target.get("postings"), list):
         for posting in target["postings"]:
-            if isinstance(posting, dict) and isinstance(posting.get("locations"), list):
-                posting["locations"] = sorted(posting["locations"], key=_sort_key)
+            _sort_posting(posting)
         target["postings"] = sorted(target["postings"], key=_posting_order)
     scope = value.get("scope") if isinstance(value, dict) else None
     if isinstance(scope, dict) and isinstance(scope.get("boards"), list):
-        scope["boards"] = sorted(scope["boards"], key=_sort_key)
+        scope["boards"] = sorted(scope["boards"], key=_text_order)
     return value
 
 
@@ -140,28 +198,53 @@ def fingerprint(bound: dict) -> str:
 
 def posting_hash(posting: dict) -> str:
     one = _clean(posting)
-    if isinstance(one, dict) and isinstance(one.get("locations"), list):
-        one["locations"] = sorted(one["locations"], key=_sort_key)
-    return hashlib.sha256(json.dumps(one, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
-                          .encode("utf-8")).hexdigest()
+    _sort_posting(one)
+    return hashlib.sha256(_sort_key(one).encode("utf-8")).hexdigest()
 
 
 def posting_key(posting: dict) -> str:
-    return f"{posting.get('system')}:{posting.get('board')}:{posting.get('id')}"
+    """system:board:id, each part normalized as in Section 2: an id that only changes to NFC is the same posting."""
+    parts = [posting.get(name) for name in ("system", "board", "id")]
+    return ":".join(_clean(part) if isinstance(part, str) else str(part) for part in parts)
+
+
+def _approved_keys(decision: dict) -> set:
+    return {posting_key(o) for o in decision["outcomes"] if o["outcome"] == "approve"}
+
+
+def location_facts(system: str, posting: dict) -> dict:
+    """Rule 3's locations beyond the location text: the structured fields FILTER.md's R2 reads or the board states
+    about place. Ashby: each postal address (main, then secondary) and workplaceType; Lever: country and
+    workplaceType; Greenhouse: none. Red team: a posting could move country with the same location text."""
+    def maybe(value):
+        return _scrub(value.strip()) if isinstance(value, str) and value.strip() else None
+    addresses = []
+    if system == "ashby":
+        places = [posting.get("address")] + [s.get("address") for s in posting.get("secondaryLocations") or []
+                                             if isinstance(s, dict)]
+        for place in places:
+            postal = place.get("postalAddress") if isinstance(place, dict) else None
+            if isinstance(postal, dict):
+                addresses.append({"country": maybe(postal.get("addressCountry")),
+                                  "region": maybe(postal.get("addressRegion")),
+                                  "locality": maybe(postal.get("addressLocality"))})
+    return {"addresses": addresses, "country": maybe(posting.get("_country")) if system == "lever" else None,
+            "workplace_type": maybe(posting.get("workplaceType")) if system in ("ashby", "lever") else None}
 
 
 def bound_posting(system: str, board: str, posting: dict) -> dict:
     """One posting in the bound fields, from the board adapter's output (Section 2's table and missing values)."""
     def text(value):
-        return value.strip() if isinstance(value, str) else ""
-    kind = posting.get("employmentType")
-    url = posting.get("jobUrl")
-    return {"system": system, "board": board, "id": text(posting.get("id")),
-            "url": url.strip() if isinstance(url, str) and url.strip() else None,
+        return _scrub(value.strip()) if isinstance(value, str) else ""
+
+    def maybe(value):
+        return _scrub(value.strip()) if isinstance(value, str) and value.strip() else None
+    return {"system": system, "board": board, "id": text(posting.get("id")), "url": maybe(posting.get("jobUrl")),
             "title": text(posting.get("title")),
-            "locations": [t.strip() for t in flt._location_texts(posting)],
-            "employment_type": kind.strip() if isinstance(kind, str) and kind.strip() else None,
-            "description": text(posting.get("descriptionPlain"))}
+            "locations": [_scrub(t.strip()) for t in flt._location_texts(posting)],
+            "employment_type": maybe(posting.get("employmentType")),
+            "description": text(posting.get("descriptionPlain")),
+            "location_facts": location_facts(system, posting)}
 
 
 # ---------------------------------------------------------------- files
@@ -176,11 +259,20 @@ def _no_duplicates(pairs):
 
 
 def read_json(path: Path):
-    return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=_no_duplicates)
+    """A JSON file with no duplicate key. Anything unreadable is broken input, never a crash (red team)."""
+    try:
+        return json.loads(Path(path).read_bytes().decode("utf-8"), object_pairs_hook=_no_duplicates)
+    except UnicodeDecodeError:
+        raise BrokenInput(f"{Path(path).name} is not UTF-8") from None
+    except ValueError as exc:  # not JSON, or an integer too long to read
+        raise BrokenInput(f"{Path(path).name} is not readable JSON ({exc})") from None
 
 
 def _encode(data) -> bytes:
-    return (json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+    try:
+        return (json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+    except UnicodeEncodeError:
+        raise BrokenInput("text holding an unpaired surrogate cannot be saved") from None
 
 
 def _create_exclusive(path: Path, data) -> None:
@@ -210,10 +302,11 @@ def sha256_file(path: Path) -> str:
 def new_proposal(postings: list, *, filter_version: str, profile_sha256: str, answers_from: dict, now: datetime,
                  display: dict = None, budget: int = BUDGET) -> dict:
     """A proposal from already-built bound postings. Refused if it breaks the shape or the budget (G14, G15)."""
-    boards = sorted({f"{p['system']}:{p['board']}" for p in postings if isinstance(p, dict)})
+    postings = _scrub(copy.deepcopy(postings))
+    boards = sorted({f"{p.get('system')}:{p.get('board')}" for p in postings if isinstance(p, dict)})
     bound = {
         "action": ACTION,
-        "target": {"queue": "js5/queue", "postings": copy.deepcopy(postings)},
+        "target": {"queue": QUEUE_TARGET, "postings": postings},
         "reason": f"kept by FILTER.md {filter_version} for Jane Doe (fictional), and within the top {budget} "
                   "postings not yet decided",
         "effects": EFFECTS,
@@ -221,11 +314,11 @@ def new_proposal(postings: list, *, filter_version: str, profile_sha256: str, an
         "rollback": ROLLBACK,
         "scope": {"boards": boards, "answers_from": dict(answers_from)},
     }
-    started = _seconds(now)
+    started = _seconds(_aware(now))
     proposal = {"format": PROPOSAL_FORMAT, "proposal_id": "p-" + evidence.run_id_for(started),
-                "created_at": utc_text(started), "bound": bound, "display": display or {},
+                "created_at": utc_text(started), "bound": bound, "display": _scrub(display or {}),
                 "fingerprint": fingerprint(bound),
-                "posting_hashes": {posting_key(p): posting_hash(p) for p in postings}}
+                "posting_hashes": {posting_key(p): posting_hash(p) for p in postings if isinstance(p, dict)}}
     problems = proposal_problems(proposal, budget=budget)
     if problems:
         raise Refused("refused: the proposal breaks APPROVAL.md: " + "; ".join(problems))
@@ -245,10 +338,25 @@ def proposal_problems(proposal, budget: int = BUDGET) -> list:
     if not isinstance(proposal, dict) or not isinstance(proposal.get("bound"), dict):
         return ["the proposal has no bound part"]
     bound, problems = proposal["bound"], []
+    if proposal.get("format") != PROPOSAL_FORMAT:
+        problems.append(f"the format is not {PROPOSAL_FORMAT}")
+    try:
+        created = parse_utc(proposal.get("created_at"))
+        if proposal.get("proposal_id") != "p-" + evidence.run_id_for(created):
+            problems.append("the proposal id is not p- followed by its created_at time")
+    except BrokenInput as exc:
+        problems.append(f"created_at: {exc}")
+    if not isinstance(proposal.get("display", {}), dict):
+        problems.append("the display part is not an object")
     for field in SIX:
         if not _meaningful(bound.get(field)):
             problems.append(f"the {field} field is missing or empty")
+    for field, value in (("action", ACTION), ("effects", EFFECTS), ("rollback", ROLLBACK)):
+        if _meaningful(bound.get(field)) and bound[field] != value:  # red team: another action is not this gate's
+            problems.append(f"the {field} is not this agent's: {value!r}")
     target = bound.get("target") if isinstance(bound.get("target"), dict) else {}
+    if target and target.get("queue") != QUEUE_TARGET:
+        problems.append(f"the target's queue is not {QUEUE_TARGET}")
     postings = target.get("postings")
     if not isinstance(postings, list) or not postings:
         problems.append("the target names no postings")
@@ -261,39 +369,87 @@ def proposal_problems(proposal, budget: int = BUDGET) -> list:
                 k in posting for k in POSTING_KEYS):
             problems.append(f"posting {index + 1} does not have exactly the fields {', '.join(POSTING_KEYS)}")
             continue
-        if not all(isinstance(posting[k], str) and posting[k].strip() for k in ("system", "board", "id")):
-            problems.append(f"posting {index + 1} has no system, board or id")
-        if not isinstance(posting["locations"], list) or not all(isinstance(t, str) for t in posting["locations"]):
-            problems.append(f"posting {index + 1}'s locations are not a list of text")
+        problems += [f"posting {index + 1}: {why}" for why in _posting_problems(posting)]
         keys.append(posting_key(posting))
     if len(keys) != len(set(keys)):
         problems.append("the same posting is named twice")
-    scope = bound.get("scope")
-    if not isinstance(scope, dict) or not isinstance(scope.get("boards"), list) or not scope["boards"]:
-        problems.append("the scope names no boards")
+    problems += _scope_problems(bound.get("scope"), postings)
     try:
         computed = fingerprint(bound)
+        hashes = {posting_key(p): posting_hash(p) for p in postings if isinstance(p, dict)}
     except BrokenInput as exc:
         problems.append(str(exc))
-        computed = None
+        computed = hashes = None
     if computed is not None and proposal.get("fingerprint") != computed:
         problems.append("the stored fingerprint does not match the bound part")
+    if hashes is not None and proposal.get("posting_hashes") != hashes:
+        problems.append("the stored posting hashes do not match the postings")
+    return problems
+
+
+def _posting_problems(posting: dict) -> list:
+    """Each bound field has its type (Section 2). Red team: a list where text belongs crashed the review page."""
+    problems = []
+    if not all(isinstance(posting[k], str) and posting[k].strip() for k in ("system", "board", "id")):
+        problems.append("it has no system, board or id")
+    for key in ("title", "description"):
+        if not isinstance(posting[key], str):
+            problems.append(f"its {key} is not text")
+    for key in ("url", "employment_type"):
+        if posting[key] is not None and not (isinstance(posting[key], str) and posting[key].strip()):
+            problems.append(f"its {key} is neither text nor null")
+    if not isinstance(posting["locations"], list) or not all(isinstance(t, str) for t in posting["locations"]):
+        problems.append("its locations are not a list of text")
+    facts = posting["location_facts"]
+    if not isinstance(facts, dict) or set(facts) != set(FACT_KEYS):
+        problems.append(f"its location facts do not have exactly the keys {', '.join(FACT_KEYS)}")
+    else:
+        if not isinstance(facts["addresses"], list) or not all(
+                isinstance(a, dict) and set(a) == set(ADDRESS_KEYS) and all(v is None or isinstance(v, str)
+                                                                          for v in a.values())
+                for a in facts["addresses"]):
+            problems.append("its addresses are not a list of country, region and locality")
+        if not all(facts[k] is None or isinstance(facts[k], str) for k in ("country", "workplace_type")):
+            problems.append("its country or workplace type is neither text nor null")
+    return problems
+
+
+def _scope_problems(scope, postings: list) -> list:
+    """The scope is exactly the postings' boards, each one GATE.md allows (red team: a bad board crashed use)."""
+    if not isinstance(scope, dict) or not isinstance(scope.get("boards"), list) or not scope["boards"]:
+        return ["the scope names no boards"]
+    problems = []
+    for board in scope["boards"]:
+        system, _, name = board.partition(":") if isinstance(board, str) else ("", "", "")
+        try:
+            providers.board_url(system, name)
+        except BrokenInput:
+            problems.append(f"the scope's board {board!r} is not an allowed system:name")
+    wanted = sorted({f"{p.get('system')}:{p.get('board')}" for p in postings if isinstance(p, dict)})
+    if sorted(str(b) for b in scope["boards"]) != wanted:
+        problems.append("the scope's boards are not exactly the postings' boards")
+    answers = scope.get("answers_from")
+    if not isinstance(answers, dict) or not all(k in wanted and isinstance(v, str) for k, v in answers.items()):
+        problems.append("answers_from does not give a run for the scope's boards only")
     return problems
 
 
 def save_proposal(proposal: dict, approvals_root: Path = APPROVALS) -> Path:
+    payload = _encode(proposal)  # red team: anything that cannot be saved shows before a folder exists
     folder = Path(approvals_root) / proposal["proposal_id"]
     try:
         folder.mkdir(parents=True, exist_ok=False)
     except FileExistsError:
         raise Refused(f"refused: {folder} already exists, and a proposal is never overwritten") from None
-    _create_exclusive(folder / "proposal.json", proposal)
+    _create_exclusive(folder / "proposal.json", payload)
     return folder
 
 
 def load_proposal(folder: Path) -> dict:
     proposal = read_json(Path(folder) / "proposal.json")
     problems = proposal_problems(proposal)
+    if not problems and Path(folder).name != proposal.get("proposal_id"):
+        problems = ["its folder is not named after its id (a copied folder is not a proposal)"]
     if problems:
         raise Refused(f"refused: {Path(folder).name} is not a valid proposal: " + "; ".join(problems))
     return proposal
@@ -327,41 +483,97 @@ def current_shortlist(runs_root: Path = RUNS, boards_path: Path = BOARDS, rules_
 # ---------------------------------------------------------------- history, the waiting list (Section 6)
 
 def history(approvals_root: Path = APPROVALS) -> list:
-    """Every saved proposal with its review, decision and closing, oldest first."""
+    """Every saved proposal folder with its records, oldest first. A file that cannot be read is noted in "broken",
+    never a crash (red team: one bad record crashed propose and gate-status for every proposal)."""
     entries = []
     root = Path(approvals_root)
     for folder in sorted(p for p in root.iterdir() if p.is_dir()) if root.exists() else []:
         if not (folder / "proposal.json").exists():
             continue
-        entry = {"folder": folder, "proposal": read_json(folder / "proposal.json")}
-        for name in ("review", "decision", "closed", "queue-written"):
+        entry = {"folder": folder, "broken": {}}
+        for name in ("proposal", "review", "decision", "closed", "queue-written"):
             path = folder / f"{name}.json"
-            entry[name] = read_json(path) if path.exists() else None
+            try:
+                entry[name] = read_json(path) if path.exists() else None
+            except (BrokenInput, OSError) as exc:
+                entry[name], entry["broken"][name] = None, str(exc)
         entries.append(entry)
     return entries
 
 
-WAITS_AGAIN = ("deferred", "expired", "revoked", "returned")  # statuses whose postings go back to the waiting list
+def usable(entries: list) -> list:
+    """The entries whose proposal is valid and sits in the folder named after it (red team: a copied folder)."""
+    return [e for e in entries if isinstance(e.get("proposal"), dict) and not proposal_problems(e["proposal"])
+            and Path(e["folder"]).name == e["proposal"].get("proposal_id")]
+
+
+def record_problems(folder: Path, proposal: dict, decision: dict, review_record, now: datetime) -> list:
+    """Section 4, step 6: the records belong together. Red team: a decision never reviewed, dated in the future or
+    copied into another folder passed every other check."""
+    problems = []
+    if Path(folder).name != proposal.get("proposal_id"):
+        problems.append("the folder is not named after the proposal id (a copied folder is not a decision)")
+    if not isinstance(review_record, dict) or set(review_record) != set(REVIEW_KEYS):
+        problems.append("review.json is missing or does not have exactly its four keys")
+    else:
+        problems += [f"review.json's {key} is not the decision's" for key in REVIEW_KEYS
+                     if review_record[key] != decision.get(key)]
+    page = Path(folder) / "REVIEW.md"
+    if not page.is_file() or sha256_file(page) != decision.get("review_page_sha256"):
+        problems.append("REVIEW.md is missing or is not the page the decision was made on")
+    try:
+        created = parse_utc(proposal.get("created_at"))
+        started = parse_utc(decision.get("review_started_at"))
+        decided = parse_utc(decision.get("decided_at"))
+    except BrokenInput as exc:
+        return problems + [str(exc)]
+    if started < created:
+        problems.append("the review started before the proposal existed")
+    if decided > now:
+        problems.append("the decision is dated after now")
+    return problems
+
+
+def decision_trouble(entry: dict, now: datetime) -> list:
+    """Why an entry's decision is not a valid decision; empty when it is one. An unreadable file, Section 3's record
+    problems, records that do not belong together, or a closed.json the gate did not write all count."""
+    if entry.get("broken"):
+        return [f"{name}.json: {why}" for name, why in entry["broken"].items()]
+    decision = entry.get("decision")
+    problems = decision_problems(decision, entry["proposal"])
+    if not problems:
+        problems = record_problems(entry["folder"], entry["proposal"], decision, entry.get("review"), now)
+    closed = entry.get("closed")
+    if closed is not None and not (isinstance(closed, dict) and closed.get("by") in ("use", "cancel", "revoke")
+                                   and closed.get("decision_id") == (decision or {}).get("decision_id")):
+        problems.append("closed.json is not one the gate writes for this decision")
+    return problems
+
+
+WAITS_AGAIN = ("deferred", "expired", "revoked", "returned", "unwritten")  # statuses whose postings wait again
 
 
 def statuses(entries: list, now: datetime) -> dict:
     """The latest status of each posting key from the valid recorded decisions (Section 3, what happens after each).
     An invalid record is not a decision, so its postings count as undecided."""
+    _aware(now)
     found = {}
-    decided = [e for e in entries if e.get("decision") and not decision_problems(e["decision"], e["proposal"])]
-    for entry in sorted(decided, key=lambda e: e["decision"]["decided_at"]):
+    decided = [e for e in usable(entries) if e.get("decision") is not None and not decision_trouble(e, now)]
+    for entry in sorted(decided, key=lambda e: parse_utc(e["decision"]["decided_at"])):
         decision, closed = entry["decision"], entry.get("closed") or {}
         hashes = entry["proposal"].get("posting_hashes", {})
         ended = expired(decision, now)
         for outcome in decision["outcomes"]:
-            key = f"{outcome['system']}:{outcome['board']}:{outcome['id']}"
+            key = posting_key(outcome)
             kind = outcome["outcome"]
             if closed.get("by") == "cancel":
                 status = "returned"  # rule 3: a change cancelled the yes, and the whole decision comes back
             elif closed.get("by") == "revoke":
                 status = "revoked"  # the decision was taken back unused: every posting in it comes back
+            elif kind == "approve" and closed.get("by") == "use":
+                status = "queued" if entry.get("queue-written") else "unwritten"  # red team: closed, never written
             elif kind == "approve":
-                status = "queued" if closed.get("by") == "use" else "expired" if ended else "pending"
+                status = "expired" if ended else "pending"
             else:
                 status = {"refuse": "refused", "defer": "deferred", "escalate": "held"}[kind]
             found[key] = {"status": status, "content": hashes.get(key), "decision_id": decision["decision_id"],
@@ -372,20 +584,23 @@ def statuses(entries: list, now: datetime) -> dict:
 def waiting_pool(current: dict, entries: list, now: datetime) -> tuple:
     """The postings waiting for a decision, in FILTER.md's rank order, and whether intake is paused (rule 5).
 
-    The waiting list is what earlier proposals put on it (proposed or listed as waiting). If more than 15 postings are
-    on it, intake pauses: postings the gate has never shown wait outside the list until it shrinks."""
+    The waiting list is what earlier proposals put on it (proposed or listed as waiting), for as long as FILTER.md
+    still keeps the posting. If more than 15 postings are on it, intake pauses: postings the gate has never shown wait
+    outside the list until it shrinks."""
     known = statuses(entries, now)
     seen_before = set()
-    for entry in entries:
+    for entry in usable(entries):
         seen_before.update(posting_key(p) for p in entry["proposal"]["bound"]["target"]["postings"])
-        seen_before.update(entry["proposal"].get("display", {}).get("waiting", []))
+        listed = entry["proposal"].get("display", {}).get("waiting", [])
+        if isinstance(listed, list):
+            seen_before.update(k for k in listed if isinstance(k, str))
     by_key = {r["_key"]: r for r in current["records"]}
     pool = {}
     for record in current["chosen"]["top"]:
         pool[record["_key"]] = record
-    for key, status in known.items():  # postings that wait again stay in the pool even after leaving the top 10
+    for key in sorted(seen_before):  # red team: a listed posting stays listed after leaving today's top 10
         record = by_key.get(key)
-        if status["status"] in WAITS_AGAIN and key not in pool and record and record["fate"] == "kept":
+        if key not in pool and record and record["fate"] == "kept":
             pool[key] = record
     waiting = []
     for key, record in pool.items():
@@ -405,6 +620,7 @@ def waiting_pool(current: dict, entries: list, now: datetime) -> tuple:
 
 def propose(now: datetime, *, current: dict = None, approvals_root: Path = APPROVALS, budget: int = BUDGET) -> dict:
     """Build and save the next proposal: at most 5 postings, in rank order; the rest wait (Section 6)."""
+    _aware(now)
     current = current or current_shortlist()
     entries = history(approvals_root)
     waiting, paused = waiting_pool(current, entries, now)
@@ -436,7 +652,7 @@ def propose(now: datetime, *, current: dict = None, approvals_root: Path = APPRO
 
 def _previous_postings(entries: list) -> dict:
     found = {}
-    for entry in entries:
+    for entry in usable(entries):
         if entry.get("review"):  # only what I was actually shown counts as reviewed
             for posting in entry["proposal"]["bound"]["target"]["postings"]:
                 found[posting_key(posting)] = posting
@@ -454,8 +670,7 @@ def _since(posting: dict, previous: dict) -> dict:
 def changed_fields(old: dict, new: dict) -> list:
     a, b = _clean(old), _clean(new)
     for one in (a, b):
-        if isinstance(one.get("locations"), list):
-            one["locations"] = sorted(one["locations"], key=_sort_key)
+        _sort_posting(one)
     return [k for k in POSTING_KEYS if a.get(k) != b.get(k)]
 
 
@@ -472,14 +687,51 @@ def _reposts(postings: list, previous: dict) -> list:
 
 # ---------------------------------------------------------------- the review page (Section 3)
 
-def _link(target, folder) -> str:
-    """A Markdown link from the review page's folder to a file named relative to the repo (Section 3: evidence links)."""
-    if not target:
-        return "(no file)"
-    if folder is None:
-        return f"`{target}`"
-    path = Path(target) if Path(target).is_absolute() else REPO / target
-    return f"[{target}]({os.path.relpath(path, Path(folder).resolve())})"
+def _visible(text) -> str:
+    """Board text with hidden characters shown: control and direction-override characters become U+FFFD."""
+    return _HIDDEN.sub("\ufffd", str(text))
+
+
+def _page_line(text) -> str:
+    """Board text for one line of the page: whitespace runs made one space and HTML escaped, so a posting cannot hide
+    words in a comment or start new page structure (red team: board text could hide or forge parts of REVIEW.md)."""
+    flat = " ".join(_visible(text).split())
+    return flat.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _page_cell(text) -> str:
+    return _page_line(text).replace("|", "\\|")
+
+
+def _code(text) -> str:
+    """Board text as inline code: shown literally, never a link, with a fence longer than any backtick run in it."""
+    flat = " ".join(_visible(text).split())
+    fence = "`" * (max((len(run) for run in re.findall(r"`+", flat)), default=0) + 1)
+    pad = " " if flat.startswith("`") or flat.endswith("`") else ""
+    return f"{fence}{pad}{flat}{pad}{fence}"
+
+
+def _quoted(text: str) -> list:
+    """The full posting text as quoted lines: every kind of line break starts a new quoted line, HTML is escaped and
+    a line that would start page structure (a heading, a list, a fence, a table) is escaped too."""
+    lines = []
+    for line in _LINE_BREAK.split(_visible(text)):
+        line = line.rstrip().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        start = _ORDERED_START.match(line) or _BLOCK_START.match(line)
+        if start:  # "1." becomes "1\.", "#" becomes "\#": shown as text, never as a heading, list or fence
+            line = start.group(1) + "\\" + line[start.end(1):]
+        lines.append(("> " + line) if line.strip() else ">")
+    return lines
+
+
+def _facts_text(facts: dict) -> str:
+    parts = [", ".join(v for v in (a.get("locality"), a.get("region"), a.get("country")) if v) or "(empty address)"
+             for a in facts.get("addresses", [])]
+    if facts.get("country"):
+        parts.append(f"country {facts['country']}")
+    if facts.get("workplace_type"):
+        parts.append(f"workplace type {facts['workplace_type']}")
+    return "; ".join(parts) if parts else "none beyond the location text"
 
 
 def review_page(proposal: dict, folder: Path = None) -> str:
@@ -502,13 +754,15 @@ def review_page(proposal: dict, folder: Path = None) -> str:
              f"`{proposal['fingerprint']}`).",
              "- **Decide each posting:** approve, refuse, defer or escalate. Nothing is selected for you, and a "
              "posting you do not decide is not approved.",
+             "- **Board text below is shown literally:** line breaks are kept, hidden characters show as �, and "
+             "nothing in it can add a heading or a list to this page.",
              *evidence,
              f"- **Waiting after this review:** {len(display.get('waiting', []))} postings (listed at the end). Intake "
              + ("is PAUSED: more than 15 postings are waiting (rule 5)." if display.get("intake_paused")
                 else "is open."), ""]
     for repost in display.get("likely_reposts", []):
-        lines.append(f"- **Likely repost:** `{repost['posting']}` has the same title and description as "
-                     f"`{repost['likely_repost_of']}`. It still needs its own decision (rule 3).")
+        lines.append(f"- **Likely repost:** {_code(repost['posting'])} has the same title and description as "
+                     f"{_code(repost['likely_repost_of'])}. It still needs its own decision (rule 3).")
     for number, posting in enumerate(sorted(bound["target"]["postings"],
                                             key=lambda p: shown.get(posting_key(p), {}).get("rank", 99)), 1):
         info = shown.get(posting_key(posting), {})
@@ -518,29 +772,42 @@ def review_page(proposal: dict, folder: Path = None) -> str:
             status += ": " + ", ".join(since.get("fields", []))
         cautions = info.get("cautions") or []
         flags = info.get("flags") or []
-        lines += ["", "---", "", f"## {number}. {posting['title'] or '(no title)'}", "",
-                  f"- **Posting:** `{posting_key(posting)}`",
+        lines += ["", "---", "", f"## {number}. {_page_line(posting['title']) or '(no title)'}", "",
+                  f"- **Posting:** {_code(posting_key(posting))}",
                   f"- **Since your last review:** {status}",
                   f"- **Rank and score:** rank {info.get('rank', '?')}; score {info.get('score', '?')}",
-                  "- **Cautions:** " + ("; ".join(str(c) for c in cautions) if cautions else "none"),
-                  "- **Flags:** " + ("; ".join(f"{f.get('rule')}: {f.get('why')}" for f in flags) if flags
-                                     else "none"),
-                  "- **Locations:** " + ("; ".join(posting["locations"]) if posting["locations"] else "(none given)"),
-                  f"- **Employment type:** {posting['employment_type'] or '(not stated)'}",
-                  f"- **Link (the agent never opens it):** {posting['url'] or '(none)'}", "",
-                  "Full posting text, exactly as bound:", ""]
-        lines += [("> " + line) if line.strip() else ">" for line in (posting["description"] or "(empty)").split("\n")]
+                  "- **Cautions:** " + ("; ".join(_page_line(c) for c in cautions) if cautions else "none"),
+                  "- **Flags:** " + ("; ".join(_page_line(f"{f.get('rule')}: {f.get('why')}") for f in flags)
+                                     if flags else "none"),
+                  "- **Locations:** " + ("; ".join(_page_line(t) for t in posting["locations"])
+                                         if posting["locations"] else "(none given)"),
+                  f"- **Location facts:** {_page_line(_facts_text(posting['location_facts']))}",
+                  f"- **Employment type:** {_page_line(posting['employment_type'] or '(not stated)')}",
+                  "- **Link (the agent never opens it):** " + (_code(posting["url"]) if posting["url"] else "(none)"),
+                  "", "Full posting text, exactly as bound:", ""]
+        lines += _quoted(posting["description"] or "(empty)")
     if display.get("waiting_titles"):
         lines += ["", "---", "", "## Waiting (not in this review), in rank order", "", "| Rank | Posting | Score |",
                   "|---|---|---|"]
         offset = len(bound["target"]["postings"])
-        lines += [f"| {offset + i + 1} | {w['title']} (`{w['key']}`) | {w['score']} |"
+        lines += [f"| {offset + i + 1} | {_page_cell(w['title'])} ({_code(w['key'])}) | {_page_cell(w['score'])} |"
                   for i, w in enumerate(display["waiting_titles"])]
     return "\n".join(lines) + "\n"
 
 
+def _link(target, folder) -> str:
+    """A Markdown link from the review page's folder to a file named relative to the repo (Section 3: evidence links)."""
+    if not target:
+        return "(no file)"
+    if folder is None:
+        return f"`{target}`"
+    path = Path(target) if Path(target).is_absolute() else REPO / target
+    return f"[{target}]({os.path.relpath(path, Path(folder).resolve())})"
+
+
 def review(folder: Path, now: datetime) -> dict:
     """Write REVIEW.md once and record when it was shown; the decision is tied to this page (Section 3)."""
+    _aware(now)
     folder = Path(folder)
     proposal = load_proposal(folder)
     page = review_page(proposal, folder).encode("utf-8")
@@ -578,7 +845,7 @@ def decision_problems(decision, proposal: dict) -> list:
         problems.append("the review page's SHA-256 is missing")
     if not (isinstance(decision.get("approver"), str) and decision["approver"] == APPROVER):
         problems.append(f"the approver is not {APPROVER!r} (rule 2)")
-    if not (isinstance(decision.get("authority"), str) and decision["authority"].strip()):
+    if not filled(decision.get("authority")):
         problems.append("the authority is missing")
     if not (isinstance(decision.get("confirmation"), str) and isinstance(proposal.get("fingerprint"), str)
             and decision["confirmation"] == proposal["fingerprint"][:8]):
@@ -613,11 +880,13 @@ def _outcome_problems(outcomes, proposal: dict) -> list:
         allowed = {"system", "board", "id", "outcome", "reason"} | ({"escalated_to"} if kind == "escalate" else set())
         if set(outcome) != allowed:
             problems.append(f"{where} does not have exactly the keys {', '.join(sorted(allowed))}")
-        if not (isinstance(outcome.get("reason"), str) and outcome["reason"].strip()):
+        if not filled(outcome.get("reason")):
             problems.append(f"{where} has no reason")
-        if kind == "escalate" and not (isinstance(outcome.get("escalated_to"), str) and outcome["escalated_to"].strip()):
+        if kind == "escalate" and not filled(outcome.get("escalated_to")):
             problems.append(f"{where} escalates to no one")
-        seen.append(f"{outcome.get('system')}:{outcome.get('board')}:{outcome.get('id')}")
+        if not all(isinstance(outcome.get(k), str) for k in ("system", "board", "id")):
+            problems.append(f"{where} does not name a posting in text")
+        seen.append(posting_key(outcome))
     expected = [posting_key(p) for p in proposal["bound"]["target"]["postings"]]
     if sorted(seen) != sorted(expected) or len(seen) != len(set(seen)):
         problems.append("the outcomes do not name every posting in the proposal exactly once")
@@ -626,12 +895,15 @@ def _outcome_problems(outcomes, proposal: dict) -> list:
 
 def decide(folder: Path, outcomes: list, *, confirmation: str, approver: str, now: datetime) -> dict:
     """Record my decision once. Refused if the record would break Section 3 or the page changed since review."""
+    _aware(now)
     folder = Path(folder)
     proposal = load_proposal(folder)
     review_path = folder / "review.json"
-    if not review_path.exists():
+    if not review_path.exists() or not (folder / "REVIEW.md").is_file():
         raise Refused("refused: review the proposal first (`review`); a decision is tied to the page I saw")
     shown = read_json(review_path)
+    if not isinstance(shown, dict) or set(shown) != set(REVIEW_KEYS):
+        raise Refused("refused: review.json is not the record `review` writes")
     if sha256_file(folder / "REVIEW.md") != shown["review_page_sha256"]:
         raise Refused("refused: REVIEW.md changed after it was shown; the decision must match the page I read")
     decided = _seconds(now)
@@ -656,17 +928,26 @@ def decide(folder: Path, outcomes: list, *, confirmation: str, approver: str, no
 def fetch_fresh(boards: list, now: datetime, *, runs_root: Path = USE_RUNS, get=fetch.get_board, files=None,
                 rules_path: Path = flt.FILTER_MD, profile_path: Path = flt.JANE) -> dict:
     """Fetch the scope's boards again now, under GATE.md's permission gate, and rebuild their postings."""
+    _aware(now)
     files = files or gate_files()
     limits = run_gate.Budgets()  # GATE.md's budgets hold here too: one request per board, at most one run's worth
     if len(boards) > min(limits.boards, limits.requests):
         raise Refused(f"refused: {len(boards)} boards is over GATE.md's budget for one run")
-    run_dir = files.check_write(Path(runs_root) / (evidence.run_id_for(_seconds(now)) + "-gate-use"))
-    try:
-        run_dir.mkdir(parents=True, exist_ok=False)
-    except FileExistsError:
-        raise Refused(f"refused: {files.shown(run_dir)} already exists, and a saved run is never overwritten") from None
+    for entry in boards:  # red team: a board GATE.md refuses is refused before any folder is made
+        system, _, name = str(entry).partition(":")
+        providers.board_url(system, name)
+    base = evidence.run_id_for(_seconds(now)) + "-gate-use"
+    for number in range(1, 100):  # red team: two uses in the same second each get their own folder
+        run_dir = files.check_write(Path(runs_root) / (base if number == 1 else f"{base}-{number}"))
+        try:
+            run_dir.mkdir(parents=True, exist_ok=False)
+            break
+        except FileExistsError:
+            continue
+    else:
+        raise Refused(f"refused: 99 run folders named {base} already exist")
     from .loop import _save_answer  # the same layout as every other run: attempt-1.json.gz with its meta file
-    fresh = {"postings": {}, "unverified": [], "sources": [], "run_dir": files.shown(run_dir),
+    fresh = {"postings": {}, "duplicates": {}, "unverified": [], "sources": [], "run_dir": files.shown(run_dir),
              "filter_version": flt.load_rules(rules_path)["version"], "profile_sha256": sha256_file(profile_path)}
     for entry in boards:
         system, name = entry.split(":", 1)
@@ -687,7 +968,11 @@ def fetch_fresh(boards: list, now: datetime, *, runs_root: Path = USE_RUNS, get=
             continue
         for raw in postings:
             built = bound_posting(system, name, raw)
-            fresh["postings"][posting_key(built)] = built
+            key = posting_key(built)
+            if key not in fresh["postings"]:
+                fresh["postings"][key] = built
+            elif posting_hash(fresh["postings"][key]) != posting_hash(built):  # red team: the last copy won
+                fresh["duplicates"][key] = "listed more than once in the board's answer, with different content"
     return fresh
 
 
@@ -696,9 +981,16 @@ def rebuild_bound(bound: dict, fresh: dict) -> dict:
     rebuilt = copy.deepcopy(bound)
     postings = []
     for posting in bound["target"]["postings"]:
-        now_posting = fresh["postings"].get(posting_key(posting))
-        postings.append(copy.deepcopy(now_posting) if now_posting is not None else
-                        {"system": posting["system"], "board": posting["board"], "id": posting["id"], "gone": True})
+        key = posting_key(posting)
+        now_posting = fresh["postings"].get(key)
+        if key in fresh.get("duplicates", {}):
+            postings.append({"system": posting["system"], "board": posting["board"], "id": posting["id"],
+                             "listed_twice": True})
+        elif now_posting is not None:
+            postings.append(copy.deepcopy(now_posting))
+        else:
+            postings.append({"system": posting["system"], "board": posting["board"], "id": posting["id"],
+                             "gone": True})
     rebuilt["target"]["postings"] = postings
     rebuilt["evidence"]["filter_version"] = fresh["filter_version"]
     rebuilt["evidence"]["profile_sha256"] = fresh["profile_sha256"]
@@ -710,38 +1002,127 @@ def differences(bound: dict, rebuilt: dict) -> list:
     found = []
     old = {posting_key(p): p for p in bound["target"]["postings"]}
     for posting in rebuilt["target"]["postings"]:
-        key = posting_key(posting)
-        if posting.get("gone"):
-            found.append({"posting": key, "change": "gone from the board's answer (or reposted under a new id)"})
-            continue
-        fields = changed_fields(old[key], posting)
-        if fields:
-            found.append({"posting": key, "change": "changed", "fields": fields})
+        key, board = posting_key(posting), f"{posting['system']}:{posting['board']}"
+        if posting.get("listed_twice"):
+            found.append({"posting": key, "board": board,
+                          "change": "listed more than once in the board's answer, with different content"})
+        elif posting.get("gone"):
+            found.append({"posting": key, "board": board,
+                          "change": "gone from the board's answer (or reposted under a new id)"})
+        else:
+            fields = changed_fields(old[key], posting)
+            if fields:
+                found.append({"posting": key, "board": board, "change": "changed", "fields": fields})
     for name, label in (("filter_version", "FILTER.md's version"), ("profile_sha256", "Jane's profile")):
         if _clean(bound["evidence"].get(name)) != _clean(rebuilt["evidence"].get(name)):
-            found.append({"posting": None, "change": f"{label} changed", "from": bound["evidence"].get(name),
-                          "to": rebuilt["evidence"].get(name)})
+            found.append({"posting": None, "board": None, "change": f"{label} changed",
+                          "from": bound["evidence"].get(name), "to": rebuilt["evidence"].get(name)})
     return found
 
 
 def check(proposal: dict, decision, fresh: dict, now: datetime) -> dict:
-    """Section 4's predicate, steps 1 to 7, with the clock passed in. Step 8 (closing) happens in `use`."""
+    """Section 4's predicate on the records and the fresh answers, with the clock passed in. The records' own checks
+    (step 6) and closing (step 9) happen in `use`."""
     reasons = proposal_problems(proposal) + decision_problems(decision, proposal)
     if reasons:
         return {"status": "refused", "why": "the records break APPROVAL.md", "reasons": reasons, "changes": []}
     if expired(decision, now):
         return {"status": "refused", "why": "the yes has expired (rule 4)",
                 "reasons": [f"now {utc_text(_seconds(now))} is not before {decision['expires_at']}"], "changes": []}
-    if fresh["unverified"]:
+    unverified = {u["board"] for u in fresh["unverified"]}
+    rebuilt = rebuild_bound(proposal["bound"], fresh)
+    changes = [c for c in differences(proposal["bound"], rebuilt) if c["board"] not in unverified]
+    if changes:  # red team: a change on a board that answered cancels, even while another board did not answer
+        return {"status": "refused", "why": "the proposal changed after the decision (rule 3)",
+                "reasons": ["the fresh answers do not match the decided postings"], "changes": changes,
+                "cancels": True}
+    if unverified:
         return {"status": "not_yet", "why": "a board could not be verified now, so the check cannot pass",
                 "reasons": [f"{u['board']}: {u['why']}" for u in fresh["unverified"]], "changes": []}
-    rebuilt = rebuild_bound(proposal["bound"], fresh)
-    changes = differences(proposal["bound"], rebuilt)
-    if changes or fingerprint(rebuilt) != decision["fingerprint"]:
+    if fingerprint(rebuilt) != decision["fingerprint"]:
         return {"status": "refused", "why": "the proposal changed after the decision (rule 3)",
-                "reasons": ["the fresh fingerprint does not match the decided one"], "changes": changes,
-                "cancels": True}
+                "reasons": ["the fresh fingerprint does not match the decided one"], "changes": [], "cancels": True}
     return {"status": "pass", "why": "every check in Section 4 holds", "reasons": [], "changes": []}
+
+
+def later_decisions(folder: Path, decision: dict, now: datetime) -> list:
+    """Red team: an older yes must not beat a newer no. A valid decision in another folder, made at the same time or
+    later and not revoked, that gives one of this decision's approved postings another outcome blocks the use."""
+    mine, approved = parse_utc(decision["decided_at"]), _approved_keys(decision)
+    found = []
+    for entry in usable(history(Path(folder).parent)):
+        other = entry.get("decision")
+        if Path(entry["folder"]).name == Path(folder).name or other is None or decision_trouble(entry, now):
+            continue
+        if (entry.get("closed") or {}).get("by") == "revoke" or parse_utc(other["decided_at"]) < mine:
+            continue
+        found += [f"{posting_key(o)}: {other['decision_id']} says {o['outcome']} at {other['decided_at']}"
+                  for o in other["outcomes"] if posting_key(o) in approved and o["outcome"] != "approve"]
+    return found
+
+
+def _queue_version_problem(data, number: int, previous: list, approvals_root: Path) -> str:
+    """Why one queue version cannot be traced to a used decision (red team: a planted version was carried forward)."""
+    if not isinstance(data, dict) or set(data) != set(QUEUE_KEYS) or data.get("format") != QUEUE_FORMAT:
+        return "it is not a queue file the gate writes"
+    if data["version"] != number or data["previous"] != (f"queue.v{number - 1}.json" if number > 1 else None):
+        return "its version or previous file is not its place in the chain"
+    added = data["postings"][len(previous):] if isinstance(data["postings"], list) else None
+    if added is None or data["postings"][:len(previous)] != previous or \
+            data["added"] != [posting_key(p) for p in added if isinstance(p, dict)] or not added:
+        return "it does not hold the previous version's postings followed by the postings it added"
+    folder = Path(approvals_root) / str(data["proposal_id"])
+    try:
+        proposal, decision = read_json(folder / "proposal.json"), read_json(folder / "decision.json")
+        closed = read_json(folder / "closed.json")
+    except (BrokenInput, OSError):
+        return f"its decision folder {folder.name} cannot be read"
+    if proposal_problems(proposal) or decision_problems(decision, proposal) or folder.name != proposal["proposal_id"]:
+        return f"its decision in {folder.name} is not a valid decision"
+    if decision["decision_id"] != data["decision_id"] or decision["fingerprint"] != data["fingerprint"] or \
+            not isinstance(closed, dict) or closed.get("by") != "use" or closed.get("decision_id") != data["decision_id"]:
+        return f"{data['decision_id']} was not used by the gate"
+    approved = {posting_key(p): posting_hash(p) for p in proposal["bound"]["target"]["postings"]
+                if posting_key(p) in _approved_keys(decision)}
+    if any(approved.get(posting_key(p)) != posting_hash(p) for p in added):
+        return f"it adds postings {data['decision_id']} did not approve, or not as approved"
+    return ""
+
+
+def queue_problems(queue_root: Path, approvals_root: Path, decision: dict, proposal: dict) -> list:
+    """Before closing (Section 4, step 8): the queue folder holds only queue.v1 to vN, each traced to a used decision,
+    none from this decision, and no approved posting already queued with other content. Red team: odd files crashed
+    the write after closing, a planted version was carried forward, and a copied decision wrote twice."""
+    root = Path(queue_root)
+    if not root.exists():
+        return []
+    versions, problems = {}, []
+    for path in sorted(root.iterdir()):
+        match = _QUEUE_NAME.fullmatch(path.name)
+        if not match or not path.is_file():
+            problems.append(f"{path.name} is not a file the gate writes")
+        else:
+            versions[int(match.group(1))] = path
+    if problems:
+        return problems
+    if sorted(versions) != list(range(1, len(versions) + 1)):
+        return ["the queue versions are not numbered 1 to N without a gap"]
+    previous = []
+    for number in range(1, len(versions) + 1):
+        try:
+            data = read_json(versions[number])
+        except BrokenInput as exc:
+            return [f"queue.v{number}.json: {exc}"]
+        why = _queue_version_problem(data, number, previous, approvals_root)
+        if why:
+            return [f"queue.v{number}.json: {why}"]
+        if data["decision_id"] == decision["decision_id"]:
+            return [f"queue.v{number}.json already holds this decision's postings (a decision is used once)"]
+        previous = data["postings"]
+    queued = {posting_key(p): posting_hash(p) for p in previous}
+    return [f"{posting_key(p)} is already in the queue with other content"
+            for p in proposal["bound"]["target"]["postings"] if posting_key(p) in _approved_keys(decision)
+            and posting_key(p) in queued and queued[posting_key(p)] != posting_hash(p)]
 
 
 def _close(path: Path, record: dict, pause=None) -> None:
@@ -751,28 +1132,51 @@ def _close(path: Path, record: dict, pause=None) -> None:
     _create_exclusive(path, record)
 
 
+def _closed_by(folder: Path) -> str:
+    try:
+        closed = read_json(Path(folder) / "closed.json")
+    except BrokenInput:
+        return "an unreadable record"
+    return str(closed.get("by")) if isinstance(closed, dict) else "an unreadable record"
+
+
+def _refused(folder: Path, now: datetime, why: str, reasons: list = ()) -> dict:
+    return _record_attempt(folder, now, {"status": "refused", "why": why, "reasons": list(reasons), "changes": []})
+
+
 def use(folder: Path, now: datetime, *, fetch_boards=None, queue_root: Path = QUEUE, pause_before_close=None) -> dict:
     """Write the approved postings to the queue only if every check holds; otherwise record why not."""
+    _aware(now)
     folder = Path(folder)
-    proposal = read_json(folder / "proposal.json")
-    decision_path = folder / "decision.json"
-    if not decision_path.exists():
-        return _record_attempt(folder, now, {"status": "refused", "why": "there is no decision to use",
-                                             "reasons": [], "changes": []})
-    decision = read_json(decision_path)
+    if not (folder / "proposal.json").is_file():
+        raise Refused(f"refused: {folder.name} holds no proposal")
+    if not (folder / "decision.json").exists():
+        return _refused(folder, now, "there is no decision to use")
     if (folder / "closed.json").exists():  # the atomic create below is what decides; this only explains early
-        closed = read_json(folder / "closed.json")
-        return _record_attempt(folder, now, {"status": "refused", "why": f"the decision is already closed by "
-                                             f"{closed.get('by')}", "reasons": [], "changes": []})
+        return _refused(folder, now, f"the decision is already closed by {_closed_by(folder)}")
+    try:
+        proposal, decision = read_json(folder / "proposal.json"), read_json(folder / "decision.json")
+        review_record = read_json(folder / "review.json") if (folder / "review.json").exists() else None
+    except BrokenInput as exc:
+        return _refused(folder, now, "a record cannot be read", [str(exc)])
     pre = proposal_problems(proposal) + decision_problems(decision, proposal)  # before any request is sent
+    if not pre:
+        pre = record_problems(folder, proposal, decision, review_record, now)
     if pre:
-        return _record_attempt(folder, now, {"status": "refused", "why": "the records break APPROVAL.md",
-                                             "reasons": pre, "changes": []})
+        return _refused(folder, now, "the records break APPROVAL.md", pre)
     if expired(decision, now):
-        return _record_attempt(folder, now, {"status": "refused", "why": "the yes has expired (rule 4)",
-                                             "reasons": [f"now {utc_text(_seconds(now))} is not before "
-                                                         f"{decision['expires_at']}"], "changes": []})
-    fresh = (fetch_boards or fetch_fresh)(proposal["bound"]["scope"]["boards"], now)
+        return _refused(folder, now, "the yes has expired (rule 4)",
+                        [f"now {utc_text(_seconds(now))} is not before {decision['expires_at']}"])
+    later = later_decisions(folder, decision, now)
+    if later:
+        return _refused(folder, now, "a later decision gives an approved posting another outcome", later)
+    trouble = queue_problems(Path(queue_root), folder.parent, decision, proposal)
+    if trouble:
+        return _refused(folder, now, "the queue folder holds something the gate cannot trace", trouble)
+    try:
+        fresh = (fetch_boards or fetch_fresh)(proposal["bound"]["scope"]["boards"], now)
+    except (Refused, BrokenInput) as exc:
+        return _refused(folder, now, "the fresh fetch could not run", [str(exc)])
     verdict = check(proposal, decision, fresh, now)
     verdict["fresh"] = {k: fresh.get(k) for k in ("run_dir", "sources", "unverified", "filter_version",
                                                   "profile_sha256")}
@@ -788,17 +1192,21 @@ def use(folder: Path, now: datetime, *, fetch_boards=None, queue_root: Path = QU
         return _record_attempt(folder, now, verdict)
     record = {"by": "use", "decision_id": decision["decision_id"], "proposal_id": proposal["proposal_id"],
               "used_at": utc_text(_seconds(now)), "fingerprint": decision["fingerprint"],
-              "fresh_run": fresh.get("run_dir"), "fresh_sources": fresh.get("sources")}
+              "fresh_run": fresh.get("run_dir"), "fresh_sources": fresh.get("sources"),
+              "fresh_filter_version": fresh.get("filter_version"), "fresh_profile_sha256": fresh.get("profile_sha256")}
     try:
         _close(folder / "closed.json", record, pause_before_close)
     except FileExistsError:
-        return _record_attempt(folder, now, {"status": "refused", "why": "the decision was closed by another use "
-                                             "or a revocation at the same moment", "reasons": [], "changes": []})
-    approved_keys = {f"{o['system']}:{o['board']}:{o['id']}" for o in decision["outcomes"] if o["outcome"] == "approve"}
+        return _refused(folder, now, "the decision was closed by another use or a revocation at the same moment")
+    approved_keys = _approved_keys(decision)
     approved = [p for p in proposal["bound"]["target"]["postings"] if posting_key(p) in approved_keys]
     if not approved:
         return {"status": "used", "queue_file": None, "approved": 0, "why": "no posting was approved; nothing written"}
-    queue_file = write_queue(Path(queue_root), decision, proposal, approved, now)
+    try:
+        queue_file = write_queue(Path(queue_root), decision, proposal, approved, now, approvals_root=folder.parent)
+    except (BrokenInput, Refused, OSError) as exc:  # closed, not written: the gate fails closed (Section 4)
+        return _refused(folder, now, "the decision is closed but the queue was not written; a new decision is "
+                                     "needed", [str(exc)])
     _create_exclusive(folder / "queue-written.json", {"decision_id": decision["decision_id"],
                                                       "queue_file": queue_file.name,
                                                       "written_at": utc_text(_seconds(now))})
@@ -820,10 +1228,16 @@ def _record_attempt(folder: Path, now: datetime, verdict: dict) -> dict:
     return verdict
 
 
-def write_queue(queue_root: Path, decision: dict, proposal: dict, approved: list, now: datetime) -> Path:
-    """Jane's apply queue: a new version holding the previous postings plus the newly approved ones."""
+def write_queue(queue_root: Path, decision: dict, proposal: dict, approved: list, now: datetime,
+                approvals_root: Path = None) -> Path:
+    """Jane's apply queue: a new version holding the previous postings plus the newly approved ones. With the
+    approvals folder given, every existing version is traced to a used decision first (Section 4)."""
     queue_root.mkdir(parents=True, exist_ok=True)
-    while True:
+    for _ in range(20):  # red team: never a loop without an end
+        if approvals_root is not None:
+            trouble = queue_problems(queue_root, approvals_root, decision, proposal)
+            if trouble:
+                raise Refused("refused: the queue folder holds something the gate cannot trace: " + "; ".join(trouble))
         versions = sorted(int(m.group(1)) for m in (_QUEUE_NAME.fullmatch(p.name) for p in queue_root.iterdir()) if m)
         previous = read_json(queue_root / f"queue.v{versions[-1]}.json") if versions else None
         keys = {posting_key(p) for p in previous["postings"]} if previous else set()
@@ -841,20 +1255,31 @@ def write_queue(queue_root: Path, decision: dict, proposal: dict, approved: list
             return path
         except FileExistsError:
             continue  # another decision wrote this version first; build on it
+    raise Refused("refused: the queue kept changing while this decision tried to write it")
 
 
 # ---------------------------------------------------------------- revocation (Section 5)
 
 def revoke(folder: Path, *, reason: str, approver: str, now: datetime) -> dict:
+    _aware(now)
     folder = Path(folder)
     proposal = load_proposal(folder)
     if not (folder / "decision.json").exists():
         raise Refused("refused: there is no decision to revoke")
-    decision = read_json(folder / "decision.json")
     if approver != APPROVER:
         raise Refused(f"refused: only {APPROVER} may revoke (rule 2)")
-    if not isinstance(reason, str) or not reason.strip():
+    if not filled(reason):
         raise Refused("refused: a revocation needs a reason (rule 2)")
+    entry = {"folder": folder, "proposal": proposal, "broken": {}}
+    for name in ("review", "decision"):
+        try:
+            entry[name] = read_json(folder / f"{name}.json") if (folder / f"{name}.json").exists() else None
+        except BrokenInput as exc:
+            entry[name], entry["broken"][name] = None, str(exc)
+    trouble = decision_trouble(entry, now)
+    if trouble:  # red team: a record without a decision_id crashed revoke
+        raise Refused("refused: nothing to revoke: the decision record is not a valid decision: " + "; ".join(trouble))
+    decision = entry["decision"]
     record = {"by": "revoke", "decision_id": decision["decision_id"], "proposal_id": proposal["proposal_id"],
               "revoked_by": approver, "authority": AUTHORITY, "reason": reason.strip(),
               "revoked_at": utc_text(_seconds(now)),
@@ -862,26 +1287,38 @@ def revoke(folder: Path, *, reason: str, approver: str, now: datetime) -> dict:
     try:
         _close(folder / "closed.json", record)
     except FileExistsError:
-        closed = read_json(folder / "closed.json")
-        raise Refused(f"refused: the decision is already closed by {closed.get('by')}"
-                      + (f" at {closed.get('used_at')}; the queue version it wrote stays, remove it by hand if needed"
-                         if closed.get("by") == "use" else "")) from None
+        closed_by = _closed_by(folder)
+        raise Refused(f"refused: the decision is already closed by {closed_by}"
+                      + ("; the queue version it wrote stays, remove it by hand if needed" if closed_by == "use"
+                         else "")) from None
     return record
 
 
 # ---------------------------------------------------------------- the status report (Section 6)
 
+def open_decisions(entries: list, now: datetime) -> list:
+    """Valid decisions not yet closed or expired: each can be used once before its expires_at."""
+    return [e["decision"] for e in usable(entries) if e.get("decision") is not None and e.get("closed") is None
+            and not decision_trouble(e, now) and not expired(e["decision"], now)]
+
+
 def status_report(entries: list, now: datetime) -> dict:
+    _aware(now)
     known = statuses(entries, now)
     counts = {k: 0 for k in OUTCOMES}
     minutes, invalid = [], []
+    valid_folders = {Path(e["folder"]).name for e in usable(entries)}
     for entry in entries:
-        decision = entry.get("decision")
-        if not decision:
+        name = Path(entry["folder"]).name
+        if name not in valid_folders:
+            invalid.append(name)
             continue
-        if decision_problems(decision, entry["proposal"]):
-            invalid.append(entry["proposal"].get("proposal_id"))
+        if entry.get("decision") is None and not entry.get("broken"):
             continue
+        if decision_trouble(entry, now):
+            invalid.append(name)
+            continue
+        decision = entry["decision"]
         for outcome in decision["outcomes"]:
             counts[outcome["outcome"]] += 1
         minutes.append(round((parse_utc(decision["decided_at"]) - parse_utc(decision["review_started_at"]))

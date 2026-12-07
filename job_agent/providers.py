@@ -149,6 +149,7 @@ def _lever(raw: dict) -> dict:
         "secondaryLocations": [{"location": p, "address": postal(p)} for p in others],
         "workplaceType": raw.get("workplaceType"),
         "_us_remote": raw.get("workplaceType") == "remote" and country == "US",
+        "_country": country,  # the approval gate binds it as a location fact (APPROVAL.md, Section 2)
         "descriptionPlain": _lever_text(raw),
         "publishedAt": _from_milliseconds(raw.get("createdAt")),
     }

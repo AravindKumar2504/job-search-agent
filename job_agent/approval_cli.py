@@ -20,14 +20,15 @@ from . import approval as gate
 from .errors import BrokenInput
 
 COMMANDS = ("propose", "review", "decide", "use", "revoke", "gate-status")
-_PROPOSAL_ID = re.compile(r"p-\d{4}-\d{2}-\d{2}T\d{6}Z")
-_DECISION_ID = re.compile(r"d-(p-\d{4}-\d{2}-\d{2}T\d{6}Z)")
+_PROPOSAL_ID = re.compile(r"p-[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}Z")  # ASCII digits only, as the gate's times
+_DECISION_ID = re.compile(r"d-(p-[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}Z)")
 PAUSED_LINE = ("Intake is PAUSED: more than 15 postings are waiting, so no new posting joins the waiting list "
                "(APPROVAL.md, rule 5).")
 STATUS_LABELS = (("pending", "approved, waiting to be used"), ("queued", "in the queue"),
                  ("deferred", "deferred"), ("held", "escalated and held"), ("refused", "refused"),
                  ("expired", "approved but expired unused"), ("revoked", "in a revoked decision"),
-                 ("returned", "in a decision a change cancelled (rule 3)"))
+                 ("returned", "in a decision a change cancelled (rule 3)"),
+                 ("unwritten", "approved and closed, but the queue write failed (a new decision is needed)"))
 
 
 def add_parsers(commands) -> None:
@@ -84,9 +85,9 @@ def _ask_exact(ask, out, prompt: str, allowed: tuple) -> str:
 def _ask_text(ask, out, prompt: str) -> str:
     while True:
         answer = ask(prompt).strip()
-        if answer:
+        if gate.filled(answer):
             return answer
-        out("This cannot be blank.")
+        out("This needs at least one letter or digit.")
 
 
 def _propose(args, ask, clock, out) -> int:
@@ -211,11 +212,8 @@ def _status(args, ask, clock, out) -> int:
     out("outcomes recorded: " + ", ".join(f"{kind} {counts[kind]}" for kind in gate.OUTCOMES))
     for held in report["held_escalations"]:
         out(f"held: {held['posting']} waits for {held['waits_for']} (nobody is contacted in the course run)")
-    for entry in entries:
-        decision, closed = entry.get("decision"), entry.get("closed")
-        if decision and not closed and not gate.decision_problems(decision, entry["proposal"]) \
-                and not gate.expired(decision, now):
-            out(f"open decision: {decision['decision_id']}, usable once before {decision['expires_at']}")
+    for decision in gate.open_decisions(entries, now):
+        out(f"open decision: {decision['decision_id']}, usable once before {decision['expires_at']}")
     for proposal_id in report["invalid_decisions"]:
         out(f"invalid decision record in {proposal_id}: it counts as no decision")
     return 0

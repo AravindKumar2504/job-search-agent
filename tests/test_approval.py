@@ -29,7 +29,8 @@ PROFILE = "a" * 64
 def posting(n, **changes):
     item = {"system": "ashby", "board": "openai", "id": f"fixture-{n}", "url": f"https://jobs.example/fixture-{n}",
             "title": f"Software Engineer, Fixture {n}", "locations": ["San Francisco", "New York"],
-            "employment_type": "FullTime", "description": f"FIXTURE posting {n}.\nBuild backend services in Python."}
+            "employment_type": "FullTime", "description": f"FIXTURE posting {n}.\nBuild backend services in Python.",
+            "location_facts": {"addresses": [], "country": None, "workplace_type": None}}
     item.update(changes)
     return item
 
@@ -47,8 +48,9 @@ def _use_in_another_process(folder, queue, fresh_file, now_text, barrier, result
         return {"postings": {gate.posting_key(p): p for p in items}, "sources": [], "unverified": [],
                 "run_dir": "fixture", "filter_version": FILTER_VERSION, "profile_sha256": PROFILE}
     try:
-        status = gate.use(Path(folder), gate.parse_utc(now_text), fetch_boards=fetch_boards, queue_root=Path(queue),
-                          pause_before_close=barrier.wait)["status"]
+        said = gate.use(Path(folder), gate.parse_utc(now_text), fetch_boards=fetch_boards, queue_root=Path(queue),
+                        pause_before_close=barrier.wait)
+        status = f"{said['status']}: {said['why']}"  # the reason too: the queue's replay guard also refuses a loser
     except threading.BrokenBarrierError:
         status = "the other process never reached the barrier"
     except Exception as exc:  # a use that crashes is reported, so the test fails on what happened, not on a lost file
@@ -172,8 +174,8 @@ class GateCases(unittest.TestCase):
         changed[1]["description"] += " Now also on call every weekend."
         result = f.use(fresh=f.fresh(changed))
         self.assertRefused(result, "changed after the decision")
-        self.assertEqual(result["changes"], [{"posting": "ashby:openai:fixture-2", "change": "changed",
-                                              "fields": ["description"]}])
+        self.assertEqual(result["changes"], [{"posting": "ashby:openai:fixture-2", "board": "ashby:openai",
+                                              "change": "changed", "fields": ["description"]}])
         self.assertCancelled(f)
         self.assertEqual(len(list((f.folder / "attempts").glob("*-refused.json"))), 1)
         self.assertRefused(f.use(fresh=f.fresh()), "already closed by cancel")  # the text changing back is no help
@@ -285,7 +287,9 @@ class GateCases(unittest.TestCase):
         for worker in workers:
             worker.join(timeout=120)
         said = sorted(r.read_text(encoding="utf-8") if r.exists() else "no result" for r in results)
-        self.assertEqual((said, f.queue_files()), (["refused", "used"], ["queue.v1.json"]))
+        self.assertEqual((said, f.queue_files()),
+                         (["refused: the decision was closed by another use or a revocation at the same moment",
+                           "used: every check held"], ["queue.v1.json"]))
         self.assertEqual(gate.read_json(f.folder / "closed.json")["by"], "use")
 
     # G13
@@ -434,14 +438,20 @@ class GateCases(unittest.TestCase):
         current = {"records": records, "chosen": {"top": records},
                    "postings": {r["_key"]: posting(int(r["id"].split("-")[1])) for r in records}}
 
-        def earlier(listed):  # an undecided earlier proposal: the first 5 proposed, the rest listed as waiting
-            return {"proposal": {"bound": {"target": {"postings": [posting(n) for n in listed[:5]]}},
-                                 "display": {"waiting": [f"ashby:openai:fixture-{n}" for n in listed[5:]]}},
-                    "decision": None}
-        waiting, paused = gate.waiting_pool(current, [earlier(range(1, 17))], T0)  # 16 on the waiting list
+        def earlier(listed):  # an undecided earlier proposal, saved: the first 5 proposed, the rest listed as waiting
+            tmp = tempfile.TemporaryDirectory()
+            self.addCleanup(tmp.cleanup)
+            root = Path(tmp.name)
+            proposal = gate.new_proposal([posting(n) for n in listed[:5]], filter_version=FILTER_VERSION,
+                                         profile_sha256=PROFILE, answers_from={"ashby:openai": "2026-12-07T000000Z"},
+                                         now=T0 - timedelta(hours=1),
+                                         display={"waiting": [f"ashby:openai:fixture-{n}" for n in listed[5:]]})
+            gate.save_proposal(proposal, root)
+            return gate.history(root)
+        waiting, paused = gate.waiting_pool(current, earlier(range(1, 17)), T0)  # 16 on the waiting list
         self.assertTrue(paused)
         self.assertEqual([r["_key"] for r in waiting], [f"ashby:openai:fixture-{n}" for n in range(1, 17)])
-        open_pool, open_paused = gate.waiting_pool(current, [earlier(range(1, 16))], T0)  # 15 on the list
+        open_pool, open_paused = gate.waiting_pool(current, earlier(range(1, 16)), T0)  # 15 on the list
         self.assertFalse(open_paused)
         self.assertEqual(len(open_pool), 18)  # postings 16 to 18 join the list
 
