@@ -33,6 +33,9 @@ def render(cards: str) -> str:
         places, kind = field(r"^- Locations: (.*)$"), field(r"^- Employment type: (.*)$")
         posted = field(r"^- Posted: (.*)$")[:10]
         out.append(f"**{number}. {title}** ({BOARDS.get(board, board)}; {places}; {kind}; posted {posted})")
+        saved = re.search(r"^- Saved answers: (.*)$", body, re.M)  # JS5's evaluation cards only
+        if saved:
+            out.append(f"- Saved answers: {saved.group(1)}")
         for label, name in SECTIONS:
             m = re.search(r"^\*\*" + re.escape(name) + r":\*\*\n\n((?:- .*\n)+)", body, re.M)
             out += [f"- {label}: {line[2:]}" for line in (m.group(1).splitlines() if m else []) if line != "- none"]
