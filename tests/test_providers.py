@@ -130,6 +130,17 @@ class LeverTest(unittest.TestCase):
     def test_internship_maps_to_intern(self):
         self.assertEqual(by_title(self.postings, "Deployment Strategist, Internship")["employmentType"], "Intern")
 
+    def test_all_locations_is_read_only_as_a_list(self):
+        # APPROVAL.md 1.1 (the independent checker's question 15): text in allLocations is not read letter by letter;
+        # the posting falls back to categories.location, as for an empty list.
+        def one(categories):
+            body = json.dumps([{"id": "l-1", "text": "Software Engineer", "categories": categories}]).encode()
+            return providers.read("lever", 200, body)[0]["location"]
+        self.assertEqual(one({"allLocations": "Remote", "location": "New York, NY"}), "New York, NY")
+        self.assertEqual(one({"allLocations": [], "location": "New York, NY"}), "New York, NY")
+        self.assertEqual(one({"allLocations": [" ", "Austin, TX"], "location": "New York, NY"}), "Austin, TX")
+        self.assertIsNone(one({"allLocations": "Remote"}))
+
     def test_a_remote_us_posting_fits_as_us_remote(self):
         remote = next(p for p in self.postings if p["workplaceType"] == "remote")
         self.assertTrue(remote["_us_remote"])

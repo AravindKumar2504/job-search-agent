@@ -133,7 +133,8 @@ def _greenhouse(raw: dict) -> dict:
 
 def _lever(raw: dict) -> dict:
     categories = raw.get("categories") if isinstance(raw.get("categories"), dict) else {}
-    places = [p.strip() for p in categories.get("allLocations") or [] if isinstance(p, str) and p.strip()]
+    listed = categories.get("allLocations")  # a list; text here is not read letter by letter (APPROVAL.md 1.1)
+    places = [p.strip() for p in listed if isinstance(p, str) and p.strip()] if isinstance(listed, list) else []
     if not places and isinstance(categories.get("location"), str) and categories["location"].strip():
         places = [categories["location"].strip()]
     primary, others = (places[0], places[1:]) if places else (None, [])
