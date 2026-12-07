@@ -1,10 +1,14 @@
 # APPROVAL.md: who may say yes to the shortlist, and what a yes allows
 
-Version 1.0, 2026-12-06. Written before any gate code exists (JS5: the gate, the register and the supervised run).
+Version 1.1, 2026-12-07. Version 1.0 was written before any gate code existed (JS5: the
+gate, the register and the supervised run). 1.1 adds what Claude Code wrote down while building the gate, what a
+recorded red-team attack on the gate found, and answers to the independent checker's questions (see the changelog).
+I approved version 1.1 on Monday 2026-12-07 at 5:47 PM ET, after reading the walkthrough of its changes
+("approve"), and kept both known gaps in Section 9 as known gaps.
 Section 1 is mine: my rules, organized from my notes of 2026-12-06, which are kept word for word outside this repo.
 Where Claude Code proposed a rule and I accepted it, the rule says so. Sections 2 to 9 say how the gate carries out
-Section 1. Claude Code drafted them from Section 1 and chapter 13 of the course text, and they bind once I approve
-this file. I approved this file on Sunday 2026-12-06 at 11:09 PM ET, after reading the draft ("Yes, it does").
+Section 1. Claude Code drafted them from Section 1 and chapter 13 of the course text. I approved version 1.0 on
+Sunday 2026-12-06 at 11:09 PM ET, after reading the draft ("Yes, it does").
 
 This file extends [GATE.md](GATE.md) and [FILTER.md](FILTER.md). GATE.md still decides which hosts the agent may call
 and what it may never do. FILTER.md still decides which postings qualify. This file decides what happens after the
@@ -148,8 +152,9 @@ The agent's shortlist reaches me as a proposal: one file holding chapter 13's si
 | evidence | FILTER.md's version, the SHA-256 of Jane's profile file, and each posting's content exactly as fetched. The run folder and the saved answers' SHA-256 are listed beside it for the record |
 | rollback | partial. A later queue version replaces this one, and the file can be deleted. Nothing outside the laptop changes, so nothing outside needs undoing. If a person has already applied by hand from the queue, the agent cannot undo that |
 
-The proposal also holds its scope: the exact boards the postings came from, and when they were fetched. The time
-window is rule 4's 24 hours.
+The proposal also holds its scope: exactly the boards the postings came from, and when they were fetched, as each
+board's run in `answers_from` (a run is named by its UTC time). The time window is rule 4's 24 hours. The action,
+the effects, the rollback and the queue folder are always the text above: a proposal with any other is refused.
 
 ### What the fingerprint covers
 
@@ -160,26 +165,54 @@ The proposal has two parts:
 - **`display`:** what helps me review but must not cancel a yes (rule 3): ranks, scores, score terms, cautions, the run
   folder, the answers' SHA-256 and the waiting list.
 
-Each posting in `bound` holds `system`, `board`, `id`, `url`, `title`, `locations`, `employment_type` and
-`description`.
+Each posting in `bound` holds exactly nine keys: `system`, `board`, `id`, `url`, `title`, `locations`,
+`employment_type`, `description` and `location_facts`.
+
+- `location_facts` holds the place facts the filter reads besides the location text (rule 3's "locations"):
+  `addresses`, a list of postal addresses each with `country`, `region` and `locality`; `country`; and
+  `workplace_type`. Without them, a posting could move to another country with the same location text.
+- The postings hold the adapters' text (the table below), not the board's raw HTML.
+- Two postings with the same `system:board:id` make a proposal invalid.
+
+### The proposal file
+
+`propose` writes `js5/approvals/<proposal id>/proposal.json` once, with exclusive create. The proposal id is `p-`
+followed by `created_at` written `YYYY-MM-DDTHHMMSSZ`. The folder's name is the proposal id: a proposal read from a
+folder with another name is invalid, so a copied folder is not a new proposal.
+
+| Key | Value |
+|---|---|
+| `format` | `job-agent-proposal/1` |
+| `proposal_id` | `p-` and the UTC time |
+| `created_at` | UTC, written `YYYY-MM-DDTHH:MM:SSZ` |
+| `bound` | `action`, `target` (`queue`: `js5/queue`, and `postings`), `reason`, `effects`, `evidence` (`filter_version`: the `version` in the JSON block under FILTER.md's newest "Section 7" heading, today `1.1`; and `profile_sha256`), `rollback`, and `scope` (`boards`, each written `system:name` in lower case, and `answers_from`, an object from each board to the run its postings were read from) |
+| `display` | ranks, scores, score terms, cautions, flags, the waiting list, the saved answers' files and SHA-256, likely reposts |
+| `fingerprint` | the SHA-256 of `bound` (below) |
+| `posting_hashes` | each posting's own hash, keyed `system:board:id` |
 
 ### Canonical form and fingerprint
 
 1. Take the `bound` object.
-2. In every string inside it:
+2. In every string inside it, object keys included:
    - apply Unicode NFC;
-   - turn every run of whitespace (spaces, tabs, line breaks) into one space;
+   - turn every run of whitespace into one space;
    - remove leading and trailing whitespace.
 
-   This is what makes formatting-only changes not cancel a yes.
-3. Sort each posting's `locations`. Sort the postings by (`system`, `board`, `id`). Sort the scope's boards.
-4. Allow only strings, integers, true, false, null, lists and objects. A float is refused. A proposal file with a
-   duplicate key is refused when read.
+   Whitespace is what Python's `str.split()` splits on: spaces, tabs and line breaks, and also U+00A0 (no-break
+   space), U+2028 and U+001C to U+001F. U+200B (zero-width space) and U+FEFF are not whitespace. This step is what
+   makes formatting-only changes not cancel a yes. Two keys of one object that become the same are refused.
+3. Sort each posting's `locations` by Unicode code point, after step 2, keeping duplicates, and its
+   `location_facts.addresses` by their serialized form (step 5). Sort the postings by (`system`, `board`, `id`).
+   Sort the scope's boards by code point.
+4. Allow only strings, integers, true, false, null, lists and objects. A float is refused (`5.0` and NaN are
+   floats). Every JSON file the gate reads is refused if it is not UTF-8, is not JSON or holds a duplicate key.
 5. Serialize with `json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)` and encode as UTF-8.
 6. The fingerprint is the SHA-256 hex digest: 64 lowercase hex characters.
 
 **Per posting:** a posting's own hash is the same procedure applied to that one posting. When a fingerprint does not
 match, the per-posting hashes find the changed posting, and a field-by-field comparison names the changed field.
+A posting's key is `system:board:id`, each part cleaned by step 2, so an id that changes only from NFD to NFC is
+the same posting.
 
 **What a fingerprint is not:** a signature. It shows that a record names this exact content, not who decided or that
 anyone read it.
@@ -194,23 +227,37 @@ checker rebuilds the postings from the saved raw answers with its own code, usin
 | id | `id` | `id`, an integer written as text | `id` |
 | url | `jobUrl` | `absolute_url` | `hostedUrl` |
 | title | `title` | `title` | `text` |
-| locations | `location`, then each `secondaryLocations[].location` | `location.name`, split at `;` | `categories.allLocations`, or `categories.location` if that list is empty |
-| employment_type | `employmentType` | the `metadata` item named `Employment Type`: `full-time` (any case) becomes `FullTime`; any other text is kept as written | `categories.commitment`: `full-time` becomes `FullTime`, `internship` becomes `Intern`; any other text is kept as written |
-| description | `descriptionPlain` | `content`, with HTML entities decoded first (Greenhouse escapes its HTML), then the tag handling below | `descriptionPlain`; then each item of `lists`, its `text` and its `content` (with the tag handling below); then `additionalPlain`; joined by line breaks |
+| locations | `location`, then each `secondaryLocations[].location` | `location.name`, split at `;` | `categories.allLocations` when it is a list (its non-blank text items), or `categories.location` if that gives none |
+| employment_type | `employmentType` | the first `metadata` item named exactly `Employment Type` whose value is text: `full-time` (any case) becomes `FullTime`; any other text is kept as written, trimmed | `categories.commitment`: `full-time` (any case) becomes `FullTime`, `internship` (any case) becomes `Intern`; any other text is kept as written, trimmed |
+| description | `descriptionPlain` | `content`, with the tag handling below | `descriptionPlain`; then each item of `lists`, its `text` as written and its `content` with the tag handling below; then `additionalPlain`; joined by line breaks |
+| location_facts | `addresses`: `address.postalAddress`, then each `secondaryLocations[].address.postalAddress`, as `addressCountry`, `addressRegion`, `addressLocality`; `workplace_type`: `workplaceType`; `country`: null | none: `addresses` is empty, `country` and `workplace_type` are null | `country`: `country`; `workplace_type`: `workplaceType`; `addresses` is empty |
 
-**Tag handling:**
+**Tag handling**, in this order:
 
-- the block tags `br`, `p`, `div`, `li`, `ul`, `ol`, `h1` to `h6`, `tr`, `table`, `section` and `blockquote` become line
-  breaks;
-- every other tag is removed;
-- HTML entities are decoded.
+1. Greenhouse only: HTML entities are decoded first, because Greenhouse escapes its HTML.
+2. The block tags `br`, `p`, `div`, `li`, `ul`, `ol`, `h1` to `h6`, `tr`, `table`, `section` and `blockquote`,
+   opening or closing, in any case and with any attributes, become line breaks. The pattern, ignoring case:
+   `<\s*/?\s*(?:br|p|div|li|ul|ol|h[1-6]|tr|table|section|blockquote)\b[^>]*>`.
+3. Every other `<` up to the next `>` is removed, with nothing in its place (the pattern `<[^>]*>`). So `a<hr>b`
+   gives `ab`.
+4. HTML entities are decoded with Python's `html.unescape`, which also decodes old entities written without a
+   semicolon. For Greenhouse this is the second decoding, so an escaped tag such as `&amp;lt;p&amp;gt;` ends as the
+   text `<p>`, never as a tag.
+5. In each line, runs of spaces, tabs and no-break spaces become one space, and the line is trimmed. Empty lines are
+   dropped.
 
 **Missing values:**
 
 - A location that is not text, or is blank, is left out.
+- A link that is not text, or is blank, is null.
 - An employment type that is not text, or is blank, is null.
 - A title or description that is not text is the empty string.
-- Text values are trimmed.
+- A job that is not an object, or whose id is missing, blank or not text, leaves its whole board unverified
+  (Section 4). A Greenhouse integer id is written as text first.
+- A job without a title is kept with the empty title and flagged "cannot tell". If no job has a title, the board is
+  unverified.
+- Text values are trimmed, with the same whitespace as step 2 above. A lone surrogate (an unpaired `\ud800` to
+  `\udfff` escape, which a board's JSON can carry) becomes U+FFFD, the replacement character.
 
 ## Section 3: The review page and the decision record (drafted by Claude Code)
 
@@ -223,17 +270,28 @@ interface as part of the control, so the page:
 - shows at most 5 postings (rule 5), each with its rank, score and cautions, then the full posting text exactly as
   bound, nothing truncated;
 - marks each posting new, unchanged or changed since my last review, naming the changed fields;
+- shows each posting's location facts beside its locations;
 - links each piece of evidence to its file;
+- shows board text literally, so a posting cannot hide words or add page structure:
+  - every kind of line break, a lone carriage return and U+2028 included, starts a new quoted line;
+  - HTML is escaped (`<` shows as `&lt;`), so a comment in a description is visible text;
+  - control and direction characters show as U+FFFD;
+  - a line that would start a heading, a list, a quote or a table is escaped;
+  - keys and links sit in code spans;
 - shows the 8-character confirmation code: the first 8 characters of the fingerprint;
 - selects nothing in advance and uses no urgency words.
 
 The decision record stores the SHA-256 of the review page I was shown. So the yes is tied to the page I actually saw,
 not only to the data behind it.
 
+`review` writes `REVIEW.md` and `review.json` once each, with exclusive create. `review.json` holds exactly
+`proposal_id`, `fingerprint`, `review_page_sha256` and `review_started_at`, and each must equal the decision's.
+`decide` refuses if REVIEW.md no longer matches that SHA-256, and so does `use` (Section 4).
+
 ### The decision record
 
-`decide` asks me, posting by posting, for one of four outcomes and a reason, then for the confirmation code. It
-writes `decision.json` once, with exclusive create. The record is never edited; a new review means a new proposal.
+`decide` asks me, posting by posting, for one of four outcomes and a reason (and, for an escalation, who it waits for),
+then for my name and the confirmation code. It writes `decision.json` once, with exclusive create. The record is never edited; a new review means a new proposal.
 
 | Key | Value |
 |---|---|
@@ -252,6 +310,12 @@ writes `decision.json` once, with exclusive create. The record is never edited; 
   else (`yes`, `Approve`, `approved`, `true`, a blank) makes the record invalid. It is never read as truthy.
 - **Not errors:** refuse, defer and escalate are recorded outcomes.
 - **Review time:** the time from `review_started_at` to `decided_at` is my measured review time.
+- **Exact values:** `approver` and `confirmation` are compared exactly, with no case folding or trimming.
+  `escalated_to` appears only on an escalation. `review_page_sha256` is 64 lowercase hex characters.
+- **Reasons and names:** `reason`, `escalated_to` and `authority` hold at least one letter or digit, so a
+  zero-width space is not a reason.
+- **Times:** written with ASCII digits only, never another script's digits, and they must be real times:
+  `24:00:00`, February 30 or a 60th second make the record invalid.
 
 What happens after each outcome:
 
@@ -272,38 +336,96 @@ uses the real UTC time, and tests use a fixed clock.
 3. Every posting in the proposal has exactly one outcome, and every outcome is one of the four strings.
 4. `confirmation` equals the first 8 characters of the fingerprint.
 5. The fingerprint recomputed from the proposal's `bound` equals the one in the proposal and the one in the decision.
-6. **Fresh fetch.**
-   - The agent fetches the scope's boards again now, under GATE.md's permission gate and budgets.
+6. **The records belong together.** The folder's name is the proposal id. `review.json` matches the decision (Section
+   3), and REVIEW.md's SHA-256 still equals `review_page_sha256`. And `created_at` ≤ `review_started_at` ≤
+   `decided_at` ≤ the current time. A record dated after now, or a decision copied into another folder, fails here.
+7. **No later decision says otherwise.** If a later decision (decided after this one, and not after now) gives a
+   posting this decision approves another outcome, the use is refused: a newer no beats an older yes.
+8. **The queue folder holds only the gate's own versions.** All of this is checked before the decision is closed:
+   - every file in `js5/queue/` is named exactly `queue.v<N>.json`, and the versions run from 1 to N without gaps;
+   - each version has the queue file's keys, names the version before it, starts with that version's postings and
+     adds what its `added` names;
+   - each was written by a decision the gate used: that decision's `closed.json` is by use, and its
+     `queue-written.json` names the file;
+   - no version already holds this decision's postings (a decision is used once);
+   - no posting this decision approves is already queued with other content.
+9. **Fresh fetch.**
+   - Each scope board is checked against GATE.md's board names before anything is fetched or any folder is made.
+   - The agent fetches the scope's boards again now, under GATE.md's permission gate and budgets: one request per
+     board, no retry. A second use in the same second gets the run folder `-2`, then `-3`. The answers are saved in
+     `js5/runs/<UTC time>-gate-use/boards/<system>-<name>/`, in the same
+     layout as every run (`attempt-1.json.gz` and `attempt-1.meta.json`, whose SHA-256 is of the uncompressed
+     answer). They are kept apart from `runs/`, so JS3's and JS4's tools never read them.
    - It rebuilds every proposal posting from the fresh answers, reads FILTER.md's version, hashes Jane's profile again
      and recomputes the fingerprint.
    - The result must equal the decided fingerprint. A posting that changed or disappeared, a new FILTER.md version or
-     a changed profile all fail here (rule 3).
-   - A board that cannot be verified means the check cannot pass now: the use is "not yet", never a pass.
-7. The current time is before `expires_at`. At exactly `expires_at` the yes has expired.
-8. **Closing is one atomic step.**
-   - Before writing the queue, `use` creates the decision's `closed.json` with exclusive create.
-   - If that file already exists, because the decision was used or revoked, the use is refused.
-   - Revocation creates the same file, so a use and a revocation can never both win.
-   - If the queue write then fails, the decision stays closed and a new decision is needed: the gate fails closed.
+     a changed profile all fail here (rule 3). A posting closes when it is gone from its board's fresh answer.
+   - Two copies of one posting (the same key) with different content in one answer count as a change, "listed
+     twice". Identical copies are one posting.
+   - **Unverified boards.** A board is unverified when its answer is not HTTP 200, is not JSON, has no jobs list or
+     an empty one, holds a job that is not an object or has no id, or has no posting with a title. An empty list
+     does not prove that every posting closed.
+   - **Not yet, and when a change wins.** A change on a board that answered cancels the yes at once, even while
+     another board did not answer. Only when no board that answered shows a change, and a board did not answer, is
+     the use "not yet": nothing is written, and the decision stays open until it expires.
+10. The current time is before `expires_at`. At exactly `expires_at` the yes has expired. The time checked is when
+    `use` started.
+11. **Closing is one atomic step.**
+    - Before writing the queue, `use` creates the decision's `closed.json` with exclusive create.
+    - If that file already exists, because the decision was used, cancelled or revoked, the use is refused.
+    - Revocation creates the same file, so a use and a revocation can never both win.
+    - If the decision approves no posting, `use` closes it and writes no queue version.
+    - If the queue write then fails, the decision stays closed and a new decision is needed: the gate fails closed.
+      Its approved postings show as "unwritten" and wait again (Section 6).
+
+**When a change cancels the yes (rule 3):** if step 9 finds a change, `use` creates `closed.json` with `by: cancel`.
+The yes stays cancelled even if the text later changes back. Every posting in the decision comes back to me, whatever
+its outcome, because rule 3 brings back the whole decision.
+
+**What closing writes:** `closed.json` is created once per decision, by whichever comes first:
+
+- `by: use`: `decision_id`, `proposal_id`, `used_at` (when `use` started), `fingerprint`, `fresh_run` (the run
+  folder, relative to the repo), `fresh_sources` (each saved answer: `board`, `status`, `sha256` and `file`), and
+  `fresh_filter_version` and `fresh_profile_sha256`, what step 9 read;
+- `by: cancel`: `decision_id`, `proposal_id`, `cancelled_at`, `changes` and `fresh_run`. Each change holds
+  `posting` (its key), `board`, `change` (`changed`, gone, or listed twice) and, for `changed`, `fields`;
+- `by: revoke`: Section 5.
 
 **When a use is refused:**
 
-- It is written down: which check failed and, for a content mismatch, which postings and which fields changed.
-- The postings come back to me in a new proposal, marked as changed since my last review.
+- It is written down in the proposal's folder, as `attempts/<UTC time>-<n>-refused.json` (or `-not_yet.json`): which
+  check failed and, for a content mismatch, which postings and which fields changed. A record that cannot be read
+  (not UTF-8, not JSON, an impossible time) is refused this way, never a crash.
+- The postings come back to me in a new proposal, marked as changed or unchanged since my last review.
 - Nothing is retried automatically, and no model is ever asked whether an old yes "probably still applies".
 
 **The queue file** is `js5/queue/queue.v<N>.json`, written with exclusive create. It lists the approved postings
-exactly as bound, with the decision id and the fingerprint.
+exactly as bound, with the decision id and the fingerprint. Its keys:
+
+- `format` (`job-agent-queue/1`), `version` (N), and `previous` (the file name it builds on, or null);
+- `written_at`, `decision_id`, `proposal_id` and `fingerprint`;
+- `added`: the postings this decision added, as `system:board:id`, in the proposal's order;
+- `postings`: the previous version's postings, then the newly approved ones whose key is not already in it, each
+  exactly as in `proposal.json`. An approved posting already queued with other content refuses the use (step 8).
+
+After writing it, `use` records `queue-written.json` (`decision_id`, `queue_file` as a file name, `written_at`) in
+the proposal's folder.
 
 ## Section 5: Revocation (drafted by Claude Code)
 
 `revoke <decision id> --reason "<reason>"` creates `closed.json`. It holds:
 
-- `by: revoke`;
-- who revoked (`aravind`);
-- the authority (rule 2);
-- the reason and the time;
-- the proposal it affects.
+- `by`: `revoke`;
+- `revoked_by`: who revoked (`aravind`);
+- `authority`: rule 2;
+- `reason` (trimmed, with at least one letter or digit) and `revoked_at`;
+- `decision_id` and `proposal_id`: the decision and the proposal it affects;
+- `started_work`: the text "none: a revocation wins only if the decision has not been used".
+
+A record that is not a valid decision cannot be revoked: there is no yes to take back.
+
+`revoke` asks for my name, and only `aravind` may revoke. A revoked decision comes back whole: every posting in it,
+whatever its outcome, returns to the waiting list.
 
 A revocation wins only if the decision has not been used. If `use` already closed the decision, the revocation is
 refused and says so. The queue version that use wrote stays, and I remove it by hand if I need to (the rollback in
@@ -316,15 +438,27 @@ Section 2).
   before anything is called urgent, and the agent writes no urgency words.
 - **Intake pause:** if more than 15 postings are waiting, `propose` adds no new postings to the waiting list, and the
   run report's first line says intake is paused.
+- **What the waiting list holds:** what earlier proposals put on it. That means postings proposed before, postings
+  listed as waiting, and postings whose decision sent them back: deferred, approved but expired unused, unwritten,
+  or in a revoked or cancelled decision. A posting stays on the list while the filter still keeps it, even after it
+  leaves today's top 10. The intake pause counts this list. A posting the gate has never shown joins it only while
+  15 or fewer are on it.
+- **The newest decision counts:** a posting's status comes from its newest decision, ordered by `decided_at` read as
+  a time, never as text.
+- **An open yes:** a posting approved in a decision that can still be used is not proposed again. If the yes expires
+  unused, the posting waits again.
+- **An invalid decision record**, or one that cannot be read, counts as no decision: its postings stay undecided,
+  and `gate-status` lists its folder.
 - **Waiting is not approval:** no posting reaches the queue without my decision, however long it waits.
-- **Reposts:** a posting whose title and description match one already decided, but under a different id, is shown as
-  a likely repost. (Verkada "Backend Engineer - Connectivity" was reposted under a new id between 11/9 and 11/20.)
+- **Reposts:** a posting whose title and description match one I already reviewed, but under a different id, is
+  shown as a likely repost. (Verkada "Backend Engineer - Connectivity" was reposted under a new id between 11/9 and 11/20.)
   It still needs its own decision (rule 3).
 - **What the report gives, each separately:**
   - proposals made;
   - the budget, labeled an assumption until measured;
   - my measured review minutes;
-  - postings waiting, deferred, escalated, refused and expired;
+  - postings waiting, deferred, escalated, refused and expired (and, apart, approved and not yet used, queued,
+    unwritten, in a revoked decision, and in a cancelled decision);
   - how many approve, refuse, defer and escalate outcomes I recorded, not only approvals.
 
 ## Section 7: The evaluation (drafted by Claude Code; expected outcomes fixed here, before any code)
@@ -354,9 +488,32 @@ Section 2).
 | G19 | only scores, ranks or order change | use allowed (rule 3) |
 | G20 | only formatting changes (spacing, line breaks, Greenhouse tags) or the order of a posting's locations | use allowed (rule 3) |
 | G21 | only the board's "updated" time changes | use allowed (rule 3) |
-| G22 | a board cannot be verified at use | not yet: nothing is written, and the decision stays open until it expires |
+| G22 | a board cannot be verified at use, and no board that answered shows a change | not yet: nothing is written, and the decision stays open until it expires |
 | G23 | a time in the record without a zone | the record is invalid |
 | G24 | 16 postings waiting | intake paused |
+
+### Red-team cases (added 2026-12-07, after the code)
+
+These come from the recorded attack in `js5/attack/2026-12-07T044037Z/` and were written after the gate existed, so
+unlike G1 to G24 they were not fixed before any code. Tests: `tests/test_approval_redteam.py`.
+
+| # | Case | Expected |
+|---|---|---|
+| H1 | a decision never reviewed, dated after now, or whose page changed | use refused |
+| H2 | a used decision's files copied into a folder with another name | use refused |
+| H3 | a change on one board while another board does not answer | the yes is cancelled for good |
+| H4 | the same location text, but the country changes (Ashby address, Lever country) | use refused (rule 3) |
+| H5 | two different copies of one posting in a fresh answer | use refused (listed twice) |
+| H6 | board text with HTML comments, carriage returns or line-start Markdown | shown literally: nothing hidden, no new page structure |
+| H7 | 20 postings listed earlier, and today's top 10 all new | intake paused: the earlier 20 still count |
+| H8 | an older yes and a newer no on the same posting | the older yes is refused |
+| H9 | a queue version placed by hand | use refused before closing; nothing written |
+| H10 | a time written with non-ASCII digits | the record is invalid |
+| H11 | a zero-width reason, escalation target or revocation reason | refused |
+| C1 | an impossible time in a record | a recorded refusal; the record counts as no decision |
+| C2 | an odd file in the queue folder; a queue write that fails after closing | refused before closing; the postings show as unwritten and come back |
+| C3 | a lone surrogate in board text | saved as U+FFFD |
+| C4 | an unreadable record, a clock without a zone, a scope board GATE.md refuses, two uses in one second | refusals, not crashes; the second use gets its own run folder |
 
 ### The posting set
 
@@ -385,7 +542,8 @@ exclusions, never as a reliability figure.
 12. Locations are compared in board order, so a reordering cancels a yes (G20).
 
 Each one runs through `tools/mutants.py`. A wrong version the tests do not catch is a gap in the tests, and it is
-reported, not hidden.
+reported, not hidden. `tools/mutants.py` also plants one wrong version for each red-team fix (labels starting
+"JS5 red team").
 
 ### The independent check
 
@@ -399,14 +557,16 @@ folder and the raw answers saved at use time, it:
 - checks that no queued posting changed or disappeared.
 
 Because it shares no code with the gate, a bug in the gate's normalization shows up as a disagreement between the
-two.
+two. Its 37 questions about the 1.1 wording of 2026-12-06 are answered in this version, and it is brought up to
+this version from this file after my approval of 2026-12-07.
 
 ## Section 9: What the gate may claim, and what it may not (drafted by Claude Code)
 
 **It may claim**, under a fixed test clock and with my recorded decisions:
 
 - a decision is bound to the exact content I reviewed, and changed, gone, expired, revoked and replayed decisions are
-  refused;
+  refused, as are decisions copied into another folder, dated after now or no longer matching their review page;
+- board text cannot hide words or add structure on the review page;
 - checking and closing are one atomic step on this laptop's file system;
 - the budget is enforced;
 - my review time, for the sittings it was measured.
@@ -420,24 +580,65 @@ two.
 - protection against someone editing files on this laptop;
 - anything about other machines or other clocks.
 
+**Known gaps (I kept both as known gaps on 2026-12-07):**
+
+- **A queued posting is never checked again.** The queue only grows: if a queued posting changes or closes later,
+  its old text stays in every later version, and the new text is never proposed (the attack's spec gap 1).
+- **Inline tags are dropped without a trace.** "sponsorship: `<s>not</s>` available" is bound as "sponsorship: not
+  available", the opposite of what the struck word shows. And a tag-only change can cancel a yes: `a<hr>b` reads
+  `ab`, so G20 holds only for the block tags in Section 2 (the attack's spec gap 2 and the checker's question 18).
+
 ## Commands (the interface)
 
 | Command | What it does |
 |---|---|
 | `python3 -m job_agent propose` | builds a proposal from the newest saved answers: at most 5 postings, in rank order; prints its id and fingerprint |
 | `python3 -m job_agent review <proposal id>` | writes REVIEW.md, records the start time, prints the confirmation code |
-| `python3 -m job_agent decide <proposal id>` | asks for each posting's outcome and reason, then the code; writes decision.json once |
+| `python3 -m job_agent decide <proposal id>` | asks for each posting's outcome and reason, then my name and the code; writes decision.json once |
 | `python3 -m job_agent use <decision id>` | the check at the moment of use (Section 4); writes the queue, or records why not |
-| `python3 -m job_agent revoke <decision id> --reason "..."` | closes an unused decision (Section 5) |
+| `python3 -m job_agent revoke <decision id> --reason "..."` | asks my name, then closes an unused decision (Section 5) |
 | `python3 -m job_agent gate-status` | the waiting list, the held escalations and the counts in Section 6 |
+
+The commands exit 0 when done, 1 for "not yet" (nothing written), 2 for broken input and 3 when refused.
 
 **Files for the course run:**
 
-- `js5/approvals/<proposal id>/` holds `proposal.json`, `REVIEW.md`, `decision.json`, `closed.json` and a record of
-  every refused use.
+- `js5/approvals/<proposal id>/` holds `proposal.json`, `REVIEW.md`, `review.json`, `decision.json`, `closed.json`,
+  `queue-written.json` and `attempts/`, a record of every refused or not-yet use.
 - `js5/queue/` holds the queue versions.
+- `js5/runs/` holds the fresh fetch made at each use.
 - In my own use (P1), the same gate would write to my private folder. That is not built in JS5.
 
 ## Changelog
 
 - 1.0, 2026-12-06: first version, written before any gate code; approved 11:09 PM ET.
+- 1.1, 2026-12-06 to 2026-12-07, approved 2026-12-07 at 5:47 PM ET with both known gaps kept: what Claude Code
+  wrote down while building the gate, inside rules 1 to 5. No rule in Section 1 and no expected outcome in Section 7 changed.
+  - The files, for the independent checker: the proposal file, `review.json`, what closing writes, refused-use
+    records, the queue file's keys and `queue-written.json`. A missing link is null.
+  - Where the fresh fetch is saved (`js5/runs/`, apart from `runs/`); one request per board and no retry; the time
+    checked is when `use` started.
+  - A change found at use closes the decision for good (`by: cancel`), and the whole decision comes back (rule 3).
+  - A revoked decision comes back whole.
+  - What the waiting list holds and what the intake pause counts. An open yes is not proposed twice. An invalid
+    decision record counts as no decision.
+  - `decide` and `revoke` ask for my name; the commands' exit codes.
+  - From the recorded red-team attack (2026-12-07, `js5/attack/2026-12-07T044037Z/`):
+    - the records must belong together at use (Section 4, step 6), and a later no beats an older yes (step 7);
+    - the queue folder must hold only the gate's own versions, checked before closing (step 8);
+    - a change on a board that answered cancels even while another board did not answer; G22's case now names
+      that condition, and its expected outcome is unchanged;
+    - location facts are bound, as a ninth posting key; two different copies of one posting count as a change;
+    - board text is shown literally on the review page;
+    - the waiting list keeps every listed posting the filter still keeps; the "unwritten" status;
+    - ASCII digits only in times, and impossible times are invalid; reasons and names need a letter or digit;
+      lone surrogates become U+FFFD; unreadable files are refusals, not crashes;
+    - the action, effects, rollback and queue folder are checked; a posting key is NFC-normalized;
+    - two uses in one second each get a run folder; no queue version when nothing is approved;
+    - the red-team cases in Section 7, marked as written after the code; two known gaps in Section 9.
+  - From the independent checker's 37 questions: the whitespace set and object keys (Section 2, step 2), the sort
+    order, duplicate keys in every file, the proposal id's time and folder, the scope's shape and `answers_from`,
+    FILTER.md's version, exactly nine keys, the exact tag handling and missing values, the any-case employment
+    mapping, unverified boards, exact approver and confirmation, `escalated_to` only on escalations, review.json
+    equal to the decision, what closing by use records, the shapes of `changes`, `previous`, `added` and
+    `queue_file`, the revocation's keys, lowercase board names, and the 1.0 approval line at the top.
