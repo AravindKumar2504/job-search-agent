@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from job_agent import approval as gate
+from job_agent import gate as run_gate
 from job_agent import providers
 from job_agent.errors import BrokenInput, Refused
 
@@ -50,6 +51,8 @@ def _use_in_another_process(folder, queue, fresh_file, now_text, barrier, result
                           pause_before_close=barrier.wait)["status"]
     except threading.BrokenBarrierError:
         status = "the other process never reached the barrier"
+    except Exception as exc:  # a use that crashes is reported, so the test fails on what happened, not on a lost file
+        status = f"crashed: {type(exc).__name__}: {exc}"
     Path(result_file).write_text(status, encoding="utf-8")
 
 
@@ -134,6 +137,7 @@ class GateCases(unittest.TestCase):
     def assertCancelled(self, f):
         """Rule 3: no queue is written and the yes stops counting for good (the decision is closed by cancel)."""
         self.assertEqual(f.queue_files(), [])
+        self.assertTrue((f.folder / "closed.json").exists(), "the decision was not closed by cancel")
         self.assertEqual(gate.read_json(f.folder / "closed.json")["by"], "cancel")
 
     # G1
@@ -280,8 +284,8 @@ class GateCases(unittest.TestCase):
             worker.start()
         for worker in workers:
             worker.join(timeout=120)
-        self.assertEqual(sorted(r.read_text(encoding="utf-8") for r in results), ["refused", "used"])
-        self.assertEqual(f.queue_files(), ["queue.v1.json"])
+        said = sorted(r.read_text(encoding="utf-8") if r.exists() else "no result" for r in results)
+        self.assertEqual((said, f.queue_files()), (["refused", "used"], ["queue.v1.json"]))
         self.assertEqual(gate.read_json(f.folder / "closed.json")["by"], "use")
 
     # G13
@@ -426,18 +430,20 @@ class GateCases(unittest.TestCase):
     # G24
     def test_g24_more_than_fifteen_waiting_pauses_intake_and_nothing_new_joins(self):
         records = [{"_key": f"ashby:openai:fixture-{n}", "id": f"fixture-{n}", "title": f"Fixture {n}",
-                    "score": 70 - n, "publishedAt": None, "fate": "kept"} for n in range(1, 17)]
+                    "score": 90 - n, "publishedAt": None, "fate": "kept"} for n in range(1, 19)]
         current = {"records": records, "chosen": {"top": records},
                    "postings": {r["_key"]: posting(int(r["id"].split("-")[1])) for r in records}}
-        earlier = {"proposal": {"bound": {"target": {"postings": [posting(n) for n in (1, 2, 3, 4, 5)]}},
-                                "display": {"waiting": [f"ashby:openai:fixture-{n}" for n in range(6, 11)]}},
-                   "decision": None}
-        waiting, paused = gate.waiting_pool(current, [earlier], T0)
+
+        def earlier(listed):  # an undecided earlier proposal: the first 5 proposed, the rest listed as waiting
+            return {"proposal": {"bound": {"target": {"postings": [posting(n) for n in listed[:5]]}},
+                                 "display": {"waiting": [f"ashby:openai:fixture-{n}" for n in listed[5:]]}},
+                    "decision": None}
+        waiting, paused = gate.waiting_pool(current, [earlier(range(1, 17))], T0)  # 16 on the waiting list
         self.assertTrue(paused)
-        self.assertEqual([r["_key"] for r in waiting], [f"ashby:openai:fixture-{n}" for n in range(1, 11)])
-        open_pool, open_paused = gate.waiting_pool({**current, "chosen": {"top": records[:15]}}, [earlier], T0)
+        self.assertEqual([r["_key"] for r in waiting], [f"ashby:openai:fixture-{n}" for n in range(1, 17)])
+        open_pool, open_paused = gate.waiting_pool(current, [earlier(range(1, 16))], T0)  # 15 on the list
         self.assertFalse(open_paused)
-        self.assertEqual(len(open_pool), 15)
+        self.assertEqual(len(open_pool), 18)  # postings 16 to 18 join the list
 
 
 class ProposeAndWait(unittest.TestCase):
@@ -620,6 +626,7 @@ class DecisionRecord(unittest.TestCase):
                     [outcome(p) for p in f.postings] + [outcome(f.postings[0])],
                     [outcome(p) for p in f.postings[:2]] + [outcome(posting(9))],
                     [outcome(p, kind="escalate") for p in f.postings],
+                    [outcome(p, kind="escalate", escalated_to="  ") for p in f.postings],
                     [outcome(p, reason=" ") for p in f.postings]):
             with self.subTest(outcomes=[o["outcome"] + ":" + o["id"] for o in bad]), self.assertRaises(Refused):
                 f.decide(bad)
@@ -720,6 +727,11 @@ class FreshFetch(unittest.TestCase):
         from job_agent import filter as flt
         with self.assertRaises(Refused):  # the gate never writes into runs/, where JS3 and JS4 read
             gate.fetch_fresh(["ashby:openai"], T0, runs_root=repo / "runs", get=get, files=files)
+        limits = run_gate.Budgets()
+        too_many = [f"ashby:fixture{n}" for n in range(min(limits.boards, limits.requests) + 1)]
+        with self.assertRaises(Refused):  # GATE.md's budgets hold at use too
+            gate.fetch_fresh(too_many, T0, runs_root=repo / "js5" / "runs", get=get, files=files)
+        self.assertEqual(list((repo / "js5" / "runs").iterdir()), [])  # refused before any request or folder
         fresh = gate.fetch_fresh(["ashby:openai", "greenhouse:verkada"], T0, runs_root=repo / "js5" / "runs",
                                  get=get, files=files, rules_path=flt.FILTER_MD, profile_path=flt.JANE)
         self.assertEqual(list(fresh["postings"]), ["ashby:openai:fixture-1"])

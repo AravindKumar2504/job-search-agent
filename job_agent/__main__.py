@@ -1,4 +1,5 @@
-"""Command line: python3 -m job_agent run | run-one | filter | check-resume | private.
+"""Command line: python3 -m job_agent run | run-one | filter | check-resume | private, and the JS5 approval gate's
+propose | review | decide | use | revoke | gate-status (job_agent/approval_cli.py, APPROVAL.md).
 
 run      the loop over the boards in boards.json (GATE.md). Exit 0 finished, 1 incomplete,
          4 budget-exhausted, 2 broken input, 3 refused.
@@ -8,6 +9,8 @@ filter   layer 3 (JS3): FILTER.md's filter on the newest saved answer of each bo
          js3/filter-run/<UTC time>/ (verdicts.json, report.md). Exit 0 done, 2 broken input, 3 refused.
 private  private mode on the author's real profile (PERSONAL.md), only with --private-dir. Its run
          exits as `run` does.
+gate     the approval gate's six commands (APPROVAL.md, "Commands"). Exit 0 done, 1 not yet, 2 broken
+         input, 3 refused.
 """
 
 from __future__ import annotations
@@ -16,7 +19,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import CONTRACT_VERSION, claude_judge, filter_run, gate, loop, plan, policy, resume, watch
+from . import CONTRACT_VERSION, approval_cli, claude_judge, filter_run, gate, loop, plan, policy, resume, watch
 from . import search as search_mod
 from . import filter as filter_mod
 from .errors import BrokenInput, NoAnswer, Refused
@@ -90,6 +93,7 @@ def main(argv=None) -> int:
     check = commands.add_parser("check-resume", help="validate a résumé and run nothing else")
     check.add_argument("path", type=Path, nargs="?", default=DEFAULT_RESUME)
     personal_cli.add_parser(commands)
+    approval_cli.add_parsers(commands)
     args = parser.parse_args(argv)
     try:
         if args.command == "check-resume":
@@ -104,6 +108,8 @@ def main(argv=None) -> int:
             return _search(args)
         if args.command == "private":
             return personal_cli.main(args)
+        if args.command in approval_cli.COMMANDS:
+            return approval_cli.main(args)
         return _run_loop(args)
     except Refused as exc:
         print(exc, file=sys.stderr)

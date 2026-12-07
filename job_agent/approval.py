@@ -18,6 +18,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import evidence, fetch, filter_run, policy, providers
+from . import gate as run_gate
 from . import filter as flt
 from .errors import BoardNoAnswer, BrokenInput, Redirected, Refused, Unverified
 
@@ -369,7 +370,10 @@ def statuses(entries: list, now: datetime) -> dict:
 
 
 def waiting_pool(current: dict, entries: list, now: datetime) -> tuple:
-    """The postings waiting for a decision, in FILTER.md's rank order, and whether intake is paused (rule 5)."""
+    """The postings waiting for a decision, in FILTER.md's rank order, and whether intake is paused (rule 5).
+
+    The waiting list is what earlier proposals put on it (proposed or listed as waiting). If more than 15 postings are
+    on it, intake pauses: postings the gate has never shown wait outside the list until it shrinks."""
     known = statuses(entries, now)
     seen_before = set()
     for entry in entries:
@@ -392,9 +396,10 @@ def waiting_pool(current: dict, entries: list, now: datetime) -> tuple:
             continue  # refused, and its content has not changed since
         waiting.append(record)
     waiting.sort(key=flt._order)
-    paused = len(waiting) > WAIT_LIMIT
-    if paused:  # intake paused: nothing new joins the waiting list
-        waiting = [r for r in waiting if r["_key"] in seen_before]
+    listed = [r for r in waiting if r["_key"] in seen_before]  # already on the waiting list from earlier proposals
+    paused = len(listed) > WAIT_LIMIT
+    if paused:  # intake paused: no new posting joins the waiting list (Section 6)
+        waiting = listed
     return waiting, paused
 
 
@@ -404,8 +409,8 @@ def propose(now: datetime, *, current: dict = None, approvals_root: Path = APPRO
     entries = history(approvals_root)
     waiting, paused = waiting_pool(current, entries, now)
     chosen, rest = waiting[:budget], waiting[budget:]
-    if not chosen:
-        raise Refused("nothing to propose: no qualifying posting is waiting for a decision")
+    if not chosen:  # nothing waits: no proposal is made, and that is not an error
+        return {"folder": None, "proposal": None, "waiting": 0, "intake_paused": paused}
     previous = _previous_postings(entries)
     display = {
         "budget": budget, "budget_note": "rule 5; 25 minutes is an estimate until review time is measured",
@@ -652,6 +657,9 @@ def fetch_fresh(boards: list, now: datetime, *, runs_root: Path = USE_RUNS, get=
                 rules_path: Path = flt.FILTER_MD, profile_path: Path = flt.JANE) -> dict:
     """Fetch the scope's boards again now, under GATE.md's permission gate, and rebuild their postings."""
     files = files or gate_files()
+    limits = run_gate.Budgets()  # GATE.md's budgets hold here too: one request per board, at most one run's worth
+    if len(boards) > min(limits.boards, limits.requests):
+        raise Refused(f"refused: {len(boards)} boards is over GATE.md's budget for one run")
     run_dir = files.check_write(Path(runs_root) / (evidence.run_id_for(_seconds(now)) + "-gate-use"))
     try:
         run_dir.mkdir(parents=True, exist_ok=False)
