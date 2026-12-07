@@ -48,10 +48,10 @@ DECISION_FORMAT = "job-agent-decision/1"
 QUEUE_FORMAT = "job-agent-queue/1"
 ACTION = "write-apply-queue"
 QUEUE_TARGET = "js5/queue"
-EFFECTS = "one new local file in js5/queue/; nothing is sent, no account is touched, no posting link is opened"
-ROLLBACK = ("partial: a later queue version replaces this one and the file can be deleted; nothing outside the laptop "
-            "changes, so nothing outside needs undoing; if a person has already applied by hand from the queue, the "
-            "agent cannot undo that")
+EFFECTS = "one new local file. Nothing is sent, no account is touched, no posting link is opened"  # Section 2
+ROLLBACK = ("partial. A later queue version replaces this one, and the file can be deleted. Nothing outside the "
+            "laptop changes, so nothing outside needs undoing. If a person has already applied by hand from the "
+            "queue, the agent cannot undo that")  # APPROVAL.md, Section 2, word for word
 DECISION_KEYS = ("format", "decision_id", "proposal_id", "fingerprint", "review_page_sha256", "approver", "authority",
                  "confirmation", "outcomes", "review_started_at", "decided_at", "expires_at")
 REVIEW_KEYS = ("proposal_id", "fingerprint", "review_page_sha256", "review_started_at")
