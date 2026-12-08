@@ -66,7 +66,7 @@ class MyGateTest(unittest.TestCase):
         board_now = copy.deepcopy(self.postings)
 
         # ---- MY PART 1: the change. Pick posting 0, 1 or 2 and give it a new description. ----
-        # Example shape:  board_now[?]["description"] = "..."
+        board_now[1]["description"] = "Updated description for testing."
 
         answer = self.agent_tries_to_use_my_yes(board_now)
 
@@ -75,9 +75,9 @@ class MyGateTest(unittest.TestCase):
         # A posting's status is one of: "pending" (my yes is still open), "queued" (written to Jane's queue),
         #                               "returned" (comes back to me for review), "expired", "revoked"
         # Jane's queue is a list of file names; an empty queue is []
-        self.assertEqual(answer["status"], "???")
-        self.assertEqual(self.files_in_janes_queue(), "???")
-        self.assertEqual(self.status_of_each_posting(), {"mine-1": "???", "mine-2": "???", "mine-3": "???"})
+        self.assertEqual(answer["status"], "refused")
+        self.assertEqual(self.files_in_janes_queue(), [])
+        self.assertEqual(self.status_of_each_posting(), {"mine-1": "returned", "mine-2": "returned", "mine-3": "returned"})
 
 
 if __name__ == "__main__":
