@@ -110,7 +110,7 @@ def agent_on(card: dict, rules: dict, profile: dict, tricks: dict, answers) -> d
     if record["score"] < cutoff:
         return {"agent": "skip", "why": f"kept, score {record['score']}, under the cutoff {cutoff}", "fate": "kept",
                 "score": record["score"]}
-    flags = ", ".join(f"{f['rule']} -{f['penalty']}" for f in record["flags"] if f.get("penalty"))
+    flags = ", ".join(f"{f['rule']} -{abs(f['penalty'])}" for f in record["flags"] if f.get("penalty"))
     return {"agent": "keep", "why": f"kept, score {record['score']}" + (f" ({flags})" if flags else ""),
             "fate": "kept", "score": record["score"]}
 
