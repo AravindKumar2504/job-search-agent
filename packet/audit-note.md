@@ -7,7 +7,24 @@ each finding, the Gap Account and the sign-off.
 
 ## 1. My prediction of what the reviewer will find
 
-**Waiting for me.** Written and committed before the reviewer sees anything.
+Written by me and recorded on Wednesday 2026-12-09 at 2:57 AM ET, before the reviewer saw anything. Kept word for word and never edited.
+
+```text
+1. The reviewer may flag that the approver is identified by typing aravind and entering a confirmation code, rather than using real account authentication. Genuine — the system does not prove who is entering the approval.
+
+2. The reviewer may flag that R4 can keep unsuitable roles because it reads only the beginning of the title. Frontend Developer Productivity and Robotics passed despite not matching Jane's preferences. Genuine — this is a known filter weakness.
+
+3. The reviewer may flag that R5 incorrectly rejects some jobs where security clearance is only beneficial, not required. Genuine — the Palantir Application Development posting is an example.
+
+4. The reviewer may flag that someone can manually change Jane's queue after approval and before the next independent check. Genuine — the controlled failure demonstrated this gap. The checker catches it, but the gate does not continuously protect the queue.
+
+5. The reviewer may flag the fake board's repeated HTTP 404 as a failure of the entire system. False positive — the board is deliberately made to fail, and the run correctly reports incomplete while preserving the other boards' results.
+```
+
+*Fact check by Claude Code before it was committed, kept apart from my words:* in item 2, the cards R4 let through
+were Robotics (card 15) and Infrastructure Security (card 19). Frontend (card 09) was rejected by R4, correctly, and
+Developer Productivity (card 12) was R5's false reject, the case item 3 names
+([RESULTS.md](../js5/eval/2026-12-07T044944Z/RESULTS.md)).
 
 ## 2. Critique already made, and the response
 
