@@ -1,6 +1,6 @@
 """The approval gate's commands (JS5, APPROVAL.md v1.0, "Commands").
 
-propose      build a proposal from the newest saved answers: at most 5 postings, in rank order
+propose      build a proposal from the newest saved answers: at most 3 postings (rule 5, 1.3), in rank order
 review ID    write REVIEW.md, record when it was shown, print the confirmation code
 decide ID    ask for each posting's outcome and reason, then my name and the code; write decision.json once
 use ID       the check at the moment of use (Section 4): write the queue, or record why not
@@ -32,7 +32,7 @@ STATUS_LABELS = (("pending", "approved, waiting to be used"), ("queued", "in the
 
 
 def add_parsers(commands) -> None:
-    commands.add_parser("propose", help="JS5 gate: a proposal of at most 5 postings from the newest saved answers")
+    commands.add_parser("propose", help="JS5 gate: a proposal of at most 3 postings (rule 5, 1.3) from the newest saved answers")
     review = commands.add_parser("review", help="JS5 gate: write REVIEW.md and print the confirmation code")
     review.add_argument("proposal_id")
     decide = commands.add_parser("decide", help="JS5 gate: record my outcome for each posting, once")

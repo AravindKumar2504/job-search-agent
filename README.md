@@ -1,47 +1,50 @@
-# Job-Search Agent 4: The Plan, the Evidence, and the Memory
+# Job-Search Agent 5: The Gate, the Register, and the Supervised Run
 
 INFO 7375, Prompt Engineering for Generative AI, Fall 2026. Aravind Sundaravadivelu (GitHub: AravindKumar2504).
-Assignment JS4.
+Assignment JS5.
 
-This is layer 4 of the job-search agent I started in JS1. Layer 3 filtered and scored postings and offered the filter
-as a tool. Layer 4 plans before it acts, checks what it claims and remembers across days without fooling itself: a
-written plan reviewed before any code ([PLAN.md](PLAN.md)), an independent checker for every claim a run's summary
-makes, a versioned memory that refuses a stale write, and two watchers that share one notes file. The agent never
-applies, emails, messages or logs in, and no JS4 step calls a model.
+This is layer 5 of the job-search agent I started in JS1. Layer 4 planned, checked its own claims and remembered
+across days. Layer 5 puts a person between the shortlist and anything that acts on it: an **approval gate** where
+only I can say yes, bound to a fingerprint of the exact postings and checked again against a fresh fetch at the
+moment of use; a **register** of every file and place the project's data touches; and a **supervised run** over two
+live days, with a failure triggered on purpose and an outside review of the result. The agent never applies, emails,
+messages or logs in. Its only output is "Jane's apply queue", a file nobody applies from.
 
-**What I started from:** my JS3 agent (final commit `06fe1f7`, 2026-11-24): JS2's loop and GATE.md, FILTER.md v1.1
-and the memory the earlier runs left in `state/`. No code from Lectern or the Reallocation Engine. JS3's documents are
-in [js3/](js3/), JS2's in [js2/](js2/), JS1's in [js1/](js1/).
+**What I started from:** my JS4 agent (commit `ad94384`, 2026-12-05). JS4's documents, with its README and SOURCES,
+are in [js4/](js4/README.md); JS3's in [js3/](js3/), JS2's in [js2/](js2/), JS1's in [js1/](js1/).
 
-**Jane Doe is fictional.** Her résumé (`persona/jane-doe.json`, unchanged since JS1) has a situation like mine (F-1
-student, not a U.S. person, needs H-1B sponsorship later, earliest full-time start May 2027, 3 years of experience) but
-none of my identity, an `@example.com` email and a 555-01xx phone number.
+**Jane Doe is fictional.** Her profile (`persona/jane-doe.json`) is made up, except one line in its comment about my
+own situation, which [REGISTER.md](REGISTER.md) marks as personal, published by me.
 
-**Commit hashes** such as `dab3d60` are commits of this repository,
+**Commit hashes** such as `8b26d34` are commits of this repository,
 https://github.com/AravindKumar2504/job-search-agent; each opens at
 `https://github.com/AravindKumar2504/job-search-agent/commit/<hash>`, where its date and its files can be checked.
-The course folder holds a snapshot of one commit (its SNAPSHOT.md), so the hashes do not resolve there.
+The course folder holds a snapshot of one commit, so the hashes do not resolve there.
 
 ## Where each part of the brief is
 
 | The brief asks for | Where it is |
 |---|---|
-| The plan, written before the run, with its review and a counterexample | [PLAN.md](PLAN.md) v1.1. Version 0.1 (`4ae45c8`, 2026-11-25, 2:50 AM ET) came before any JS4 code; the review, word for word, is [js4/plan-review/REVIEW-1.md](js4/plan-review/REVIEW-1.md) (`5f9adce`), my verification [VERIFICATION.md](js4/plan-review/VERIFICATION.md), my approval of v1.0 `cc7c956`; the counterexample is under "The counterexample from review" |
-| The code and tests | `job_agent/search.py` and `job_agent/memory.py` (steps S1 to S9), `tools/check_claims.py` (the checker), `tools/js4_demos.py` (the staged runs), `tests/` (458 tests, mine included) |
-| The tool evidence matrix and the output of the checks | [js4/EVIDENCE-MATRIX.md](js4/EVIDENCE-MATRIX.md), with my ten independence calls; each run's `evidence.json` |
-| The state file's versions, the stale-write rejection and the two-day diff | [js4/MEMORY.md](js4/MEMORY.md); `state/`; [runs/demos/js4-stale-write/](runs/demos/js4-stale-write/README.md); day 2's `diff.json` in each run folder |
-| Two workers, one notes file, and the premortem | [js4/PREMORTEM.md](js4/PREMORTEM.md) (`dab3d60`, before the trigger) and [runs/demos/js4-premortem/](runs/demos/js4-premortem/README.md) (`5e4b894`); the live notes collisions in [js4/MEMORY.md](js4/MEMORY.md) |
-| Posting text treated as data | [runs/demos/js4-injection/](runs/demos/js4-injection/README.md) |
-| A planted error caught | [runs/demos/js4-planted-error/](runs/demos/js4-planted-error/README.md) |
-| The sign-off and the driver's seat | [js4/SIGNOFF.md](js4/SIGNOFF.md) |
+| The approval gate: who may say yes, a fingerprint, expiry, scope, refusal, deferral, escalation, the attention budget | [APPROVAL.md](APPROVAL.md) 1.3 (1.0 written and approved before any gate code, `bde9649`); `job_agent/approval.py`, `job_agent/approval_cli.py`; tests in `tests/test_approval*.py` and my own, [tests/test_aravind_gate.py](tests/test_aravind_gate.py) |
+| What happens when one posting changes | my test (posting 2's description changes after my yes: the use is refused and all three postings come back to me); APPROVAL.md cases G3 to G5 |
+| An evaluation set that can embarrass the proposal, the skip rate, and trying to fool my own agent | [js5/eval/2026-12-07T044944Z/](js5/eval/2026-12-07T044944Z/README.md): my labels frozen first, [RESULTS.md](js5/eval/2026-12-07T044944Z/RESULTS.md), [AFTER-REVEAL.md](js5/eval/2026-12-07T044944Z/AFTER-REVEAL.md) |
+| The independent check | `tools/check_approval.py`, written from APPROVAL.md by helpers that never opened the gate's code ([js5/checker-helper/](js5/checker-helper/README.md)) |
+| The register | [REGISTER.md](REGISTER.md); its shape checked by `tools/check_register.py` |
+| A controlled failure: predicted, triggered, caught, recovered with review | [js5/CONTROLLED-FAILURE.md](js5/CONTROLLED-FAILURE.md); the recovery is APPROVAL.md 1.2, narrowed in 1.3 |
+| The supervised run | [js5/LIVE-DAY-1.md](js5/LIVE-DAY-1.md), [js5/LIVE-DAY-2.md](js5/LIVE-DAY-2.md) |
+| The claim-to-evidence graph, with one orphan claim removed | [js5/REPORT.md](js5/REPORT.md), [js5/CLAIM-GRAPH.md](js5/CLAIM-GRAPH.md) (`tools/claim_graph.py`) |
+| The ten-document packet | [packet/](packet/): [brief](packet/brief.md), [data-boundary](packet/data-boundary.md), [action-surface map](packet/action-surface-map.md), [plan](packet/plan.md), [gates](packet/gates.md), [pre-mortem](packet/pre-mortem.md), [evidence](packet/evidence.md), [artifact](packet/artifact.md), [audit-note](packet/audit-note.md), [transfer-reflection](packet/transfer-reflection.md); every inside link checked by `tools/check_links.py` |
+| The audit note and the Gap Account | [packet/audit-note.md](packet/audit-note.md); the review itself, word for word, in [js5/review/2026-12-09T075807Z/](js5/review/2026-12-09T075807Z/README.md) |
+| The decision and the transfer reflection | [packet/transfer-reflection.md](packet/transfer-reflection.md) (**waiting for me**) |
+| The sign-off | **waiting for me** |
 | Sources and my log | [SOURCES.md](SOURCES.md), [FRICTIONAL.md](FRICTIONAL.md) |
 
 ## Language and toolchain
 
-- Python 3.9 or newer, standard library only: nothing to install. The 458 tests pass on Python 3.12.14 and on macOS's
-  own 3.9.6 (2026-11-28).
+- Python 3.9 or newer, standard library only: nothing to install. The 781 tests pass on Python 3.12.14 (2026-12-09).
 - The live runs read three public job-board APIs with no login (Ashby, Greenhouse and Lever; [SOURCES.md](SOURCES.md)).
-  Everything else, including the tests, the checker and the staged runs, works offline from saved answers.
+  The gate's fresh fetch at use reads the same APIs. Everything else, the tests and every checker included, works
+  offline from saved answers.
 - git.
 
 ## Commands (from the repo root)
@@ -49,90 +52,111 @@ The course folder holds a snapshot of one commit (its SNAPSHOT.md), so the hashe
 ```bash
 python3 -m unittest discover -s tests -t .
 ```
-458 offline tests, about a minute.
+781 offline tests, about 80 seconds. One is skipped: the scan of my private folder, which runs only where that folder
+exists.
 
 ```bash
 python3 -m job_agent search --worker W1 & python3 -m job_agent search --worker W2 & wait
 ```
-One live run of both watchers at once (W1: OpenAI; W2: Verkada, Palantir and the made-up board). Each writes
-`runs/<run id>/` with its trace, the saved answers, the verdicts, the diff, the summary, the checker's evidence and a
-report, and then creates the next memory version of each board it read and the next notes version in `state/`. A
-board's first move to versioned memory needs `--approve "<reason>"`; day 1 had my approval, and day 2 needed none.
+One live run of both watchers (W1: OpenAI; W2: Verkada, Palantir and a made-up board that answers HTTP 404 on
+purpose). Each writes `runs/<run id>/` and the next memory versions in `state/`. No model is called.
 
 ```bash
-python3 -I tools/check_claims.py runs/<run id>
+python3 -m job_agent propose
+python3 -m job_agent review <proposal id>
+python3 -m job_agent decide <proposal id>
+python3 -m job_agent use <decision id>
+python3 -m job_agent revoke <decision id> --reason "<why>"
+python3 -m job_agent gate-status
 ```
-The independent checker on one saved run. It prints the run's evidence and exits 0 when every blocking claim passes.
+The gate (APPROVAL.md, "Commands"). `propose` builds a proposal of at most 3 postings from the newest saved answers;
+`review` writes the review page and prints the confirmation code; `decide` asks for each posting's outcome and reason,
+then my name and the code; `use` fetches the boards again and writes Jane's queue only if nothing changed. Exit codes:
+0 done, 1 not yet (nothing written), 2 broken input, 3 refused.
 
 ```bash
-python3 -m job_agent search --worker W2 --state <dir>/state --runs <dir>/runs --label "<what it is>" --replay <dir>/runs/<saved run>
+python3 -I tools/check_approval.py --all
 ```
-A replay of saved answers in folders of its own; the live `state/` is never touched.
+The independent check of every proposal, decision and queue version. Exit 0 when all pass.
 
 ```bash
-python3 tools/js4_demos.py stale-write|planted-error|injection|premortem
+python3 -I tools/check_register.py
+python3 tools/claim_graph.py --check
+python3 tools/check_links.py
 ```
-The staged runs, each in its own sandbox under `runs/demos/`. Each is made once: the tool refuses a folder that
-already exists, so the committed ones stay as they ran.
+The register's shape, the claim graph (every claim in js5/REPORT.md traced to its record; it reruns my gate test and
+the independent check), and every Markdown link inside the repo.
 
 ```bash
-python3 -m unittest tests.test_aravind_fake_board -v
+python3 tools/score_eval.py js5/eval/2026-12-07T044944Z
+python3 tools/trick_a_rerun.py
 ```
-My own test, written from my plan and my own prediction before reading the agent's code.
+The evaluation, scored against my committed labels (it refuses uncommitted labels or a changed seal), and Trick A
+rerun with a real posting's address.
 
 ```bash
-for r in W1 W2; do python3 -I tools/check_claims.py runs/2026-11-28T235430.917309Z-$r | cmp - runs/2026-11-28T235430.917309Z-$r/evidence.json && echo "$r: same as the saved check output"; done
+python3 tools/controlled_failure.py
 ```
-My recomputation of day 2's checks.
+The controlled failure, in a temporary copy: the repo and my decision records are never touched.
 
-## What ran
+```bash
+python3 tools/mutants.py
+```
+The planted-mistake run: about 2.5 hours, so it is run in the background. The log of 2026-12-08 is
+[js5/MUTANTS-2026-12-08.md](js5/MUTANTS-2026-12-08.md).
 
-- **2026-11-25:** PLAN.md v0.1 (2:50 AM ET), its review (3:16 AM), my verification and v1.0 (4:06 AM) and my approval
-  (4:48 AM); the search run, the checker and their tests (5:07 to 5:46 AM); the staged stale write, planted error and
-  injection (5:49 AM); my premortem (11:27 PM), committed before its trigger ran at 11:28 PM; v1.1 at my approval
-  (11:49 PM).
-- **2026-11-26:** the first live attempt at 12:11 AM ET, with no network: every board unverified and nothing written.
-  Live day 1 at 12:45 AM, which moved the memory to versions at my approval.
-- **2026-11-28:** live day 2 at 6:54 PM ET; my ten independence calls; my own test (8:14 PM) and my recomputation
-  (8:26 PM); my sign-off (8:36 PM).
+```bash
+python3 -m unittest tests.test_aravind_gate -v
+```
+My own gate test.
+
+## What ran (ET)
+
+- **2026-12-06:** APPROVAL.md 1.0, approved 11:09 PM, before any gate code; the gate (11:28 PM), its commands
+  (11:36 PM) and the evaluation set drawn before any label (11:51 PM).
+- **2026-12-07:** the recorded red-team attack (12:41 AM commit); the independent checker written from the spec;
+  APPROVAL.md 1.1, approved 5:47 PM; the checker brought to 1.1 and the gate run against it (6:04 PM).
+- **2026-12-08:** the planted-mistake run (1:02 to 3:35 AM, 179 of 179 caught); my gate test (4:35 PM); REGISTER.md
+  (4:44 PM); my 20 labels (4:48 PM); my controlled-failure prediction (4:50 PM); the six pre-run packet documents
+  (4:56 PM); **live day 1** (4:58 to 5:09 PM: watchers, proposal, my decision, use, independent check); the evaluation
+  (5:15 to 5:17 PM).
+- **2026-12-09:** **live day 2** (2:12 AM) and the controlled failure (2:14 AM); APPROVAL.md 1.2, my recovery
+  (2:19 AM); the last four packet documents (2:37 AM); my prediction of the review (2:57 AM); the outside review
+  (2:58 to about 3:05 AM); the claim graph (3:04 AM); my verdicts on its 14 findings (4:29 AM commit); the fixes
+  (5:11 AM); APPROVAL.md 1.3 (5:23 AM); my Gap Account (5:46 AM commit).
 
 ## Results
 
-- **The plan review:** twelve real problems in v0.1, the worst a lost update between the two watchers. I accepted all
-  twelve, with my qualification of item 3, and every change is logged in PLAN.md.
-- **The checks:** 229 on the six live runs, all passed (207 on day 1, 18 on day 2 and 4 on the outage attempt). The
-  planted error, a summary claiming 99 new postings where the answers had 0, failed two blocking checks, and the run
-  was refused with nothing written.
-- **The memory:** versions 1 and 2 of each board and notes versions 0 to 4. A stale write was refused (exit 6), and
-  on both live days the watchers collided on the notes: the second write was re-read and retried, and nothing was
-  lost.
-- **The two-day diff:** OpenAI 1 new and 1 gone, Verkada 1 gone, Palantir no change. Fresh is not true: two postings
-  listed on 2026-11-26 were gone by 2026-11-28, and on day 1, 156 postings listed on 2026-11-09 or 2026-11-20 were gone.
-- **The premortem:** all four parts of my prediction held, and it exposed a leftover temporary file, which v1.1 now
-  reports. A run that stops between the notes and the memory leaves them out of sync until the next run, and for good
-  if the posting disappears first; that is not fixed.
-- **Independence:** by my calls, 2 of the 10 checks are independent, 6 partly and 2 not, and the two watchers are not
-  independent of each other.
-- **My own test:** the made-up board leaves the run incomplete and its memory unchanged while the real boards are read.
+- **The gate on live day 1:** 5 postings proposed; I approved 4 and deferred 1 in 3 min 58 s; at use a fresh fetch
+  found all 5 unchanged and exactly the 4 were queued; the independent check passed 6 of 6.
+- **The evaluation:** the agent skipped 12 of 20 cards (60%); my labels skip 13. We agree on 15. 13 of the 20 cards
+  were drawn from kinds meant to be skipped, so the 60% follows partly from the draw. Trick B fooled the agent; Trick
+  A did not as frozen, and did once a real posting's address was added after the reveal. Over live day 1's saved
+  answers the run skipped 1,439 of 1,533 postings (94%).
+- **The controlled failure:** my prediction held. A posting I deferred, added to the queue by hand, was missed by the
+  gate's status and caught by the independent check. The gate's next use would also refuse.
+- **The outside review:** 14 findings; I judged all 14 genuine. The worst: the check before working the queue misses a
+  queue edited together with the decision record (now said in APPROVAL.md 1.3), and my measured review time had
+  fired my own replanning trigger (rule 5 is now 3 postings a sitting).
+- **Planted mistakes:** 179 of 179 caught on 2026-12-08, 67 of them in the gate. 3 more were added for rule 5's
+  revision; each was caught when tried one by one on 2026-12-09, and they are not yet in a full logged run.
 
 ## Known limits
 
-The sign-off's "Not checked" lists them ([js4/SIGNOFF.md](js4/SIGNOFF.md)): a job reposted under a new id, a posting
-missing for a day, a closed job still listed, the filter's own verdicts, wording in neither pattern, pay outside the
-posting text, the watchers' shared program, laptop and connection, the out-of-sync case above, and only three real
-boards over two live days.
+[packet/audit-note.md](packet/audit-note.md) sections 5 and 7 list them: a queued posting is never checked again;
+struck-through text can read as its opposite; the filter's R2, R4 and R5 weaknesses; nobody can confirm how closely I
+read a posting; the boards' terms were read by a model, not a lawyer; no human reviewer has looked yet.
 
 ## Contents
 
 | Path | What it is |
 |---|---|
-| [PLAN.md](PLAN.md), [js4/plan-review/](js4/plan-review/) | The plan (v1.1) and its review |
-| [js4/](js4/) | `FORMATS.md` (the files a run writes, the checker's spec), the evidence matrix, the memory, the premortem and the sign-off |
-| `job_agent/` | The agent: JS1's watch, JS2's loop, JS3's filter and MCP server, and JS4's `search.py` and `memory.py` |
-| `tools/` | `check_claims.py`, `js4_demos.py` and the earlier assignments' tools |
-| `tests/` | 458 tests |
-| `state/` | The live memory: every version of each board and of the notes |
-| `runs/` | Every run's folder: the live JS4 runs, the earlier saved answers, and the staged runs in `runs/demos/` |
-| `boards/` | The two watchers' board lists |
-| GATE.md, FILTER.md, CONTRACT.md, BOUNDARY-TESTS.md, LABELING-RULE.md, `boards.json`, `persona/`, `prompts/`, `labels/`, `experiment/` | From JS1 to JS3, still read by the code |
-| [js1/](js1/), [js2/](js2/), [js3/](js3/) | The earlier assignments' documents |
+| [APPROVAL.md](APPROVAL.md), [REGISTER.md](REGISTER.md) | The gate's rules and the register |
+| [packet/](packet/) | Chapter 15's ten documents |
+| [js5/](js5/) | The live days, the controlled failure, the evaluation, the red-team attack, the review, the claim graph, the gate's records (`approvals/`), Jane's queue (`queue/`) and the gate's fetches at use (`runs/`) |
+| `job_agent/` | The agent: JS1's watch, JS2's loop, JS3's filter and MCP server, JS4's search and memory, JS5's gate |
+| `tools/` | The checkers and scripts above, and the earlier assignments' tools |
+| `tests/` | 781 tests |
+| `state/`, `runs/`, `boards/` | The live memory, every run's folder, the two watchers' board lists |
+| GATE.md, FILTER.md, CONTRACT.md, PLAN.md and the rest at the root | From JS1 to JS4, still read by the code |
+| [js1/](js1/), [js2/](js2/), [js3/](js3/), [js4/](js4/README.md) | The earlier assignments' documents |
