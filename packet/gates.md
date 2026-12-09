@@ -3,7 +3,7 @@
 Written 2026-12-08, before the supervised run (JS5). Claude Code drafted it from the files each gate lives in; I read
 and approved it on 2026-12-08 ("Yes, commit"). The [plan](plan.md) names the gate each step goes through.
 
-## The approval gate ([APPROVAL.md](../APPROVAL.md) v1.1, approved by me 2026-12-07)
+## The approval gate ([APPROVAL.md](../APPROVAL.md) v1.2, approved by me 2026-12-09)
 
 The one consequential action in this project is writing a posting to Jane's apply queue. This gate decides it.
 
@@ -20,12 +20,14 @@ The one consequential action in this project is writing a posting to Jane's appl
 | while review is pending | at most 5 postings a sitting; the rest wait in rank order; more than 15 waiting pauses intake; waiting never becomes approval (rule 5, Section 6) |
 
 **Cleared by:** me, for each decision. **Tested by:** my own test, written before I read the gate's code
-([tests/test_aravind_gate.py](../tests/test_aravind_gate.py)); APPROVAL.md's 24 cases and the red-team cases; 179
-planted mistakes, all caught (2026-12-08); and the independent checker below.
+([tests/test_aravind_gate.py](../tests/test_aravind_gate.py)); APPROVAL.md's 24 cases and the red-team cases; 67
+planted mistakes in the gate itself, all caught (2026-12-08; part of a 179-mistake run across the whole agent,
+[js5/MUTANTS-2026-12-08.md](../js5/MUTANTS-2026-12-08.md): its JS5 W, red-team and extra lines); and the independent checker below.
 
 ## The independent check (`tools/check_approval.py`)
 
-Written from APPROVAL.md alone by a helper that never read the gate's code; it imports nothing from `job_agent/`.
+Written from APPROVAL.md by a helper told not to open the gate's code; its saved transcript shows it opened no file in
+`job_agent/` ([js5/checker-helper/](../js5/checker-helper/README.md)). It imports nothing from `job_agent/`.
 It rebuilds every posting from the saved answers and recomputes every fingerprint itself, so a bug in the gate shows
 up as a disagreement. A test runs the real gate and then this checker on what it wrote
 (`tests/test_crosscheck_approval.py`). **Cleared by:** nobody; it reports PASS or FAIL, and a FAIL pauses the agent.

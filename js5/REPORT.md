@@ -20,6 +20,7 @@ it. One claim was removed because no record supported it; the graph shows it and
 - **C8.** The agent agreed with my labels on 15 of 20 cards.
 - **C9.** My Trick B fooled the agent; Trick A did not, but only because the kit's copy of it had no address.
 - **C10.** Over live day 1's saved answers, the run skipped 1439 of 1533 postings (94%).
+- **C16.** The 60% follows partly from how the set was drawn: 13 of the 20 cards came from kinds meant to be skipped, and the 2 dead cards count as skips by their kind, not by the filter. Of the 8 cards the agent kept, I labeled 3 skip.
 
 ## The controlled failure
 
@@ -33,7 +34,7 @@ it. One claim was removed because no record supported it; the graph shows it and
 
 ## The register
 
-- **C15.** REGISTER.md names one case where the right output is to stop and ask a person: a remote posting that does not say its country.
+- **C15.** REGISTER.md names one case where the right output is to stop and ask a person: a posting with export-control restrictions, escalated to the employer's recruiting team, never approved by me alone.
 
 ## What this report does not claim
 

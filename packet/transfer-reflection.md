@@ -14,7 +14,8 @@ layout on 2026-12-09 ("Yes, commit").
 - **What the controlled failure showed, and my recovery:** a queue edit between uses is seen only by the independent
   checker, so the checker must pass before anyone works the queue (APPROVAL.md 1.2, rule 1;
   [js5/CONTROLLED-FAILURE.md](../js5/CONTROLLED-FAILURE.md)).
-- **What did not hold:** the filter is fooled by both my tricks, and it disagrees with my labels on 5 of 20 cards
+- **What did not hold:** the filter was fooled by Trick B; Trick A did not fool it as frozen, and fooled it only once
+  a US address was added after the reveal ([TRICK-A-RERUN.txt](../js5/eval/2026-12-07T044944Z/TRICK-A-RERUN.txt)). It disagrees with my labels on 5 of 20 cards
   ([RESULTS.md](../js5/eval/2026-12-07T044944Z/RESULTS.md)). The gate cannot make a wrong shortlist right; it only
   makes sure nothing reaches the queue without my yes.
 - **What stays unchecked:** the boards' terms of use, how closely I read, and the two known gaps
@@ -29,7 +30,7 @@ the one queue edit the gate missed).
 ## One task I will keep practicing myself
 
 **Waiting for me.** Candidates the record supports: reading a posting in full before deciding (my measured review
-time and the "Not checked" line on reading); writing tricks that test the filter (both of mine fooled it).
+time and the "Not checked" line on reading); writing tricks that test the filter (Trick B fooled it; Trick A, once given a real posting's address).
 
 ## One decision that stays mine
 

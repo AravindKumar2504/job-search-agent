@@ -134,6 +134,10 @@
     {
      "file": "js5/eval/2026-12-07T044944Z/AFTER-REVEAL.md",
      "quote": "the agent **keeps Trick A, at score 50, exactly the cutoff**"
+    },
+    {
+     "file": "js5/eval/2026-12-07T044944Z/TRICK-A-RERUN.txt",
+     "quote": "Trick A with the US address: kept, score 50"
     }
    ]
   },
@@ -143,6 +147,43 @@
     {
      "file": "js5/eval/2026-12-07T044944Z/RESULTS.md",
      "quote": "The run skips 1439 of 1533 (94%) of the postings it evaluates."
+    }
+   ]
+  },
+  {
+   "id": "C16",
+   "evidence": [
+    {
+     "file": "js5/eval/2026-12-07T044944Z/RESULTS.md",
+     "quote": "| dead | 2 | 2 | 2 |"
+    },
+    {
+     "file": "js5/eval/2026-12-07T044944Z/RESULTS.md",
+     "quote": "| location | 3 | 3 | 3 |"
+    },
+    {
+     "file": "js5/eval/2026-12-07T044944Z/RESULTS.md",
+     "quote": "| authorization | 3 | 3 | 2 |"
+    },
+    {
+     "file": "js5/eval/2026-12-07T044944Z/RESULTS.md",
+     "quote": "| keyword-only | 3 | 2 | 3 |"
+    },
+    {
+     "file": "js5/eval/2026-12-07T044944Z/RESULTS.md",
+     "quote": "| trick | 2 | 1 | 2 |"
+    },
+    {
+     "file": "tools/score_eval.py",
+     "quote": "if card[\"kind\"] == \"dead\":\n        return {\"agent\": \"skip\", \"why\": \"gone from the board's newest saved answer\""
+    },
+    {
+     "file": "js5/eval/2026-12-07T044944Z/RESULTS.md",
+     "quote": "**The agent skipped 12 of 20 (60%) cards.**"
+    },
+    {
+     "file": "js5/eval/2026-12-07T044944Z/RESULTS.md",
+     "quote": "**The agent kept, his label says skip:** 3."
     }
    ]
   },
@@ -200,7 +241,15 @@
    "evidence": [
     {
      "file": "REGISTER.md",
-     "quote": "**A remote posting that does not say its country is escalated, never approved.**"
+     "quote": "**A posting with export-control restrictions is escalated, never approved by me alone.**"
+    },
+    {
+     "file": "REGISTER.md",
+     "quote": "The employer's recruiting team clarifies whether the candidate is eligible."
+    },
+    {
+     "file": "APPROVAL.md",
+     "quote": "- **Escalate:** a posting with export-control restrictions."
     }
    ]
   }

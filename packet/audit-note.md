@@ -34,7 +34,7 @@ Developer Productivity (card 12) was R5's false reject, the case item 3 names
 | the independent checker's questions | a helper that read only APPROVAL.md, 2026-12-06 to 07 | 37 places where the wording could be read two ways | all 37 answered in APPROVAL.md 1.1, which I approved | APPROVAL.md's changelog |
 | the gate against the checker | `tests/test_crosscheck_approval.py`, 2026-12-07 | the gate's effects and rollback text differed from Section 2's | the gate now uses Section 2's text word for word | commit 19340f8 |
 | the controlled failure | triggered on purpose, 2026-12-09 | the gate does not see a queue edit between uses | my recovery: the checker must pass before anyone works the queue (rule 1), and the gate no longer claims the queue is right between uses | [js5/CONTROLLED-FAILURE.md](../js5/CONTROLLED-FAILURE.md); APPROVAL.md 1.2 |
-| my own evaluation set | my labels against the agent, 2026-12-08 | 5 disagreements in 20 cards; both my tricks fool the agent | reported as found; FILTER.md is not tuned after seeing the cards | [RESULTS.md](../js5/eval/2026-12-07T044944Z/RESULTS.md), [AFTER-REVEAL.md](../js5/eval/2026-12-07T044944Z/AFTER-REVEAL.md) |
+| my own evaluation set | my labels against the agent, 2026-12-08 | 5 disagreements in 20 cards; Trick B fooled the agent; Trick A did not as frozen, and did once a US address was added after the reveal | reported as found; FILTER.md is not tuned after seeing the cards | [RESULTS.md](../js5/eval/2026-12-07T044944Z/RESULTS.md), [AFTER-REVEAL.md](../js5/eval/2026-12-07T044944Z/AFTER-REVEAL.md) |
 
 ## 3. Failed cases
 

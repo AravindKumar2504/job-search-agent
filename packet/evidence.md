@@ -14,7 +14,7 @@ kind. A claim in the report points at a row here, and a row points at its record
 | the gate against the independent checker | `python3 -m unittest tests.test_crosscheck_approval` | pass; on its first run it found one real disagreement (the gate's effects and rollback wording), fixed in 19340f8 | [tests/test_crosscheck_approval.py](../tests/test_crosscheck_approval.py) |
 | planted mistakes | `python3 tools/mutants.py` | 179 of 179 caught, 2026-12-08, 1:02 to 3:35 AM ET, on commit 19340f8 | [js5/MUTANTS-2026-12-08.md](../js5/MUTANTS-2026-12-08.md) |
 | the controlled failure | `python3 tools/controlled_failure.py` | the gate kept counting 4 queued postings while the file held 5; the checker failed the queue check and named the added posting; a later use's queue check would refuse | [js5/CONTROLLED-FAILURE.md](../js5/CONTROLLED-FAILURE.md) |
-| the evaluation | `python3 tools/score_eval.py js5/eval/2026-12-07T044944Z` | the agent skipped 12 of 20 cards; 15 of 20 agree with my labels; Trick B fooled it | [RESULTS.md](../js5/eval/2026-12-07T044944Z/RESULTS.md) |
+| the evaluation | `python3 tools/score_eval.py js5/eval/2026-12-07T044944Z` | the agent skipped 12 of 20 cards; 15 of 20 agree with my labels; Trick B fooled it. 13 of the 20 cards were drawn from kinds meant to be skipped, and the 2 dead cards are skips by kind, not by the filter; of the 8 cards the agent kept, I labeled 3 skip | [RESULTS.md](../js5/eval/2026-12-07T044944Z/RESULTS.md) |
 | the register's shape | `python3 -I tools/check_register.py` | status review-required: no problem, 8 rows routed to review because they are personal | [REGISTER.md](../REGISTER.md) |
 
 ## 2. Code inspection (read, not run)
@@ -31,7 +31,7 @@ kind. A claim in the report points at a row here, and a row points at its record
 | What | When | Record |
 |---|---|---|
 | the red-team attack on the gate: a fresh Claude subagent that had not seen the gate being built | 2026-12-07, 04:40 to 04:59 UTC | [js5/attack/2026-12-07T044037Z/](../js5/attack/2026-12-07T044037Z/README.md): 11 holes and 4 kinds of crash, all fixed and tested; 3 spec gaps, one fixed and two kept as known gaps by my decision; one more finding (R1), fixed |
-| the independent checker's code, written by a helper that read only APPROVAL.md, and its 37 questions about the wording | 2026-12-06 to 2026-12-07 | [tools/check_approval.py](../tools/check_approval.py); the answers are in APPROVAL.md 1.1's changelog |
+| the independent checker's code, written by a helper told not to open the gate's code, and its 37 questions about the wording | 2026-12-06 to 2026-12-07 | [tools/check_approval.py](../tools/check_approval.py); its briefs and every file it opened: [js5/checker-helper/](../js5/checker-helper/README.md); the answers are in APPROVAL.md 1.1's changelog |
 | the reviewer's audit | not yet run | [audit-note.md](audit-note.md) |
 
 The supervised run itself used no model output: no Claude call was made by the agent on either live day.

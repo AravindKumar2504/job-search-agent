@@ -39,7 +39,7 @@ control was actually run), verified (checked by something independent).
 | `js5/attack/**` | the recorded red-team attack on the gate, its scripts and reruns | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
 | `js5/eval/**` | JS5's evaluation set: blind cards of public postings, the two made-up tricks, sealed kinds | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
 | `experiment/**`, `prompts/**`, `labels/**`, `filter-drafts/**` | JS2's experiment and labels, and the filter's drafts | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
-| `js1/ACTION-SURFACE.md`, `js1/DECISIONS.md`, `js1/README.md`, `js1/SOURCES.md`, `js2/MY-CHECKS.md`, `js2/README.md`, `js2/REVIEW-PACKET.md`, `js2/SOURCES.md`, `js3/README.md`, `js3/SIGNOFF.md`, `js3/SOURCES.md`, `js3/audit/**`, `js3/checks/**`, `js3/claims/**`, `js3/filter-run/**`, `js3/fresh/**`, `js3/heldout/**`, `js3/mcp/**`, `js3/score/**`, `js4/**`, `js5/*.md`, `js5/CLAIM-GRAPH.json`, `packet/**` | each assignment's write-ups, checks, claims and evidence | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
+| `js1/ACTION-SURFACE.md`, `js1/DECISIONS.md`, `js1/README.md`, `js1/SOURCES.md`, `js2/MY-CHECKS.md`, `js2/README.md`, `js2/REVIEW-PACKET.md`, `js2/SOURCES.md`, `js3/README.md`, `js3/SIGNOFF.md`, `js3/SOURCES.md`, `js3/audit/**`, `js3/checks/**`, `js3/claims/**`, `js3/filter-run/**`, `js3/fresh/**`, `js3/heldout/**`, `js3/mcp/**`, `js3/score/**`, `js4/**`, `js5/*.md`, `js5/CLAIM-GRAPH.json`, `js5/review/**`, `js5/day2/**`, `js5/checker-helper/**`, `packet/**` | each assignment's write-ups, checks, claims and evidence | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
 | `FRICTIONAL.md`, `js1/FRICTIONAL.md`, `js2/FRICTIONAL.md`, `js3/FRICTIONAL.md` | my dated working notes: what I tried, checked, changed and accepted or rejected | personal | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
 | `APPROVAL.md`, `BOUNDARY-TESTS.md`, `CONTRACT.md`, `FILTER-CHANGES-PENDING.md`, `FILTER.md`, `GATE.md`, `LABELING-RULE.md`, `PERSONAL.md`, `PLAN.md`, `README.md`, `REGISTER.md`, `SOURCES.md`, `.gitignore` | the project's rules, contracts and documents | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
 
@@ -116,14 +116,21 @@ How someone affected can push back:
 
 ## Deferral
 
-**A remote posting that does not say its country is escalated, never approved.**
+**A posting with export-control restrictions is escalated, never approved by me alone.**
 
-- My answer at review is escalate, not approve (APPROVAL.md rule 6; my Trick B in rule 8).
-- The employer's recruiting team confirms the work location and who is eligible.
-- Northeastern's Office of Global Services can clarify what it means for F-1.
+- My answer at review is escalate (APPROVAL.md rule 6, its escalate example). The real case: OpenAI "EDA Cloud &
+  Developer Infrastructure Engineer" (San Francisco), which says candidates may need to meet legal status
+  requirements under U.S. export control. My label for it in the evaluation set (card 10) was keep, with the reason
+  "escalate export-control requirements".
+- The employer's recruiting team clarifies whether the candidate is eligible.
+- Northeastern's Office of Global Services can advise on what it means for F-1.
 - In the course run nobody is contacted, because Jane is fictional: the posting waits with the escalation recorded.
   In my own use I would ask them myself, never the agent (APPROVAL.md rule 2).
 
-*Claude Code, from the record:* nothing is ever approved automatically; every yes is mine at review. FILTER.md keeps
-such a posting as "cannot tell" with 10 points off (R2), so it can reach my review, and this rule says what I answer
-there.
+*Changed 2026-12-09, after the outside review (finding 8), by my choice:* this section first named a remote posting
+that does not say its country. APPROVAL.md rule 8 and my label for Trick B (card 07) say such a posting should be
+skipped before it reaches me, so it was not a case of stopping to ask a person. It stays a skip.
+
+*Claude Code, from the record:* nothing is ever approved automatically; every yes is mine at review. FILTER.md never
+rejects for an export-control line: it costs 10 points and is shown as a caution, so such a posting can reach my
+review, and this rule says what I answer there.

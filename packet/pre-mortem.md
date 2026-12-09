@@ -26,7 +26,7 @@ rule 7).*
 
 A posting I never approved is added to Jane's queue by hand after a real use. My prediction, locked before the
 trigger: the gate reports used and misses it; the independent checker fails the queue check and names the posting
-([js5/CONTROLLED-FAILURE.md](../js5/CONTROLLED-FAILURE.md)). The audit note will show what actually happened.
+([js5/CONTROLLED-FAILURE.md](../js5/CONTROLLED-FAILURE.md)). CONTROLLED-FAILURE.md records what actually happened.
 
 ## Predicted failures
 

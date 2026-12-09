@@ -15,6 +15,10 @@ agent runs on any card. The rule is the tool's docstring; seed **2026120701**, c
 
 Plus APPROVAL.md rule 6's three real postings and rule 8's two tricks (seeded): 20 cards in all.
 
+*Added 2026-12-09, after the outside review (finding 11):* the dead row asked for 3 cards, but only 2 postings fit,
+so the kit drew 2, and the rows above add up to 21 asked for, 20 drawn. `sealed/kinds.json` still says "dead": 3 in
+its sizes; it is not edited, because its SHA-256 below is the seal.
+
 ## What stays sealed until the labels are committed
 
 `sealed/kinds.json` says which kind each card was drawn as. SHA-256:

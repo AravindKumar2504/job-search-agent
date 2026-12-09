@@ -14,6 +14,12 @@ below is from the records in this repo.
 
 After the use, 6 postings wait for a decision (the deferred one first), under the 15 that would pause intake.
 
+**A failing test I did not see during the run** (added 2026-12-09, after the outside review, finding 13): from this
+day's commit (5fb0149, 5:10 PM) the test suite's privacy scan failed, because the gate's saved answers in `js5/runs/`
+hold Palantir's public accommodations address, which the scan allowed only under `runs/`. All 308 hits were that one
+listed address; no private data was in the repo. It was found
+and fixed on 2026-12-09 (11cd57a, 2:24 AM), about 9 hours later. The run's own records are unaffected.
+
 ## My review time
 
 - **Measured:** 3 minutes 58 seconds, from `review_started_at` to `decided_at`.
