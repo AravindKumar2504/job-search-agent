@@ -69,8 +69,47 @@ Developer Productivity (card 12) was R5's false reject, the case item 3 names
 
 ## 6. The reviewer's findings, and my verdict on each
 
-**Waiting:** the reviewer has not run yet. Each finding will be listed word for word with its date, then my verdict:
-genuine or false positive, and why.
+A fresh Claude subagent reviewed the repo frozen at c6129b2 on 2026-12-09, from 2:58 AM ET, without opening this
+file. Its brief and its report are kept word for word in
+[js5/review/2026-12-09T075807Z/](../js5/review/2026-12-09T075807Z/README.md); each finding's evidence is in
+[FINDINGS.md](../js5/review/2026-12-09T075807Z/FINDINGS.md). The left column is the reviewer's title, word for word;
+the right column is my verdict, word for word, given on 2026-12-09.
+
+| The reviewer's finding (its severity) | My verdict |
+|---|---|
+| 1. Several pieces the brief requires are missing at this commit (high) | Genuine — Required deliverables were missing from the frozen commit. They still need to be completed before submission. |
+| 2. The recovery from the controlled failure is weaker than it says (medium-high) | Genuine — Editing both the decision record and queue can fool the checker. The recovery does not fully protect against deliberate file changes. |
+| 3. The measured review time contradicts "read in full", and the replanning trigger was not acted on (medium) | Genuine — The measured review time was far below the expected time, but the rule 5 review-time trigger was not followed. |
+| 4. The packet contradicts itself on the tricks (medium-low) | Genuine — The documents incorrectly say both tricks fooled the agent. Only Trick B did so before the reveal. |
+| 5. The brief's "unacceptable" outcome can happen by design, and "did not happen" rests on a check with no saved output (medium) | Genuine — The day-2 check lacks saved evidence, and the queue can still be edited after approval. |
+| 6. Live day 2 showed almost nothing live (low-medium) | Genuine — Day 2 did not test an open approval expiring or being refused, and the checker was not run against the real files. |
+| 7. The skip-rate framing flatters the agent (low-medium) | Genuine — The evaluation set is biased toward skip cases, and the dead-posting results do not measure the filter itself. |
+| 8. REGISTER.md's deferral case cites rules that say something else (low-medium) | Genuine — REGISTER.md contradicts the approval rules about whether the case should be skipped or escalated. |
+| 9. The claim that the checker's author never read the gate is unrecorded (low-medium) | Genuine — There is no saved record proving the checker was developed independently without reading the gate code. |
+| 10. The boards' terms of use were never checked (low-medium) | Genuine — The boards' terms of use remain unchecked. Disclosing this limitation does not resolve it. |
+| 11. Small inconsistencies (low) | Genuine — These documentation mismatches should be corrected so the project records are consistent. |
+| 12. "179 planted mistakes" is cited as gate testing, but most are not about the gate (low) | Genuine — The 179 planted mistakes include tests unrelated to the gate, so using the whole number as gate evidence is misleading. |
+| 13. The privacy scan failed for about 9 hours, and the live-day record says nothing about it (low) | Genuine — The privacy scan was failing for approximately nine hours, and that was not reported in the live-day record. |
+| 14. Jane's profile carries a fact about the author (low) | Genuine — The fictional persona file contains real personal immigration information in its comment, creating a privacy issue and incorrect data classification. |
+
+**Genuine: 14. False positive: 0.**
+
+*Fact check by Claude Code, kept apart from my words:* in verdict 5, the reviewer's point is that a queued posting
+can change or close on its board after the use and no check says so (known gap 1). An edit to the queue file itself is
+finding 2 and the controlled failure.
+
+### My prediction against what the reviewer found
+
+| My prediction (section 1) | What the reviewer found |
+|---|---|
+| 1. the approver is identified only by a typed name and code | not its own finding; it is the root of finding 2 (the decision file has no protection), and "who wrote what" is in what it could not check |
+| 2. R4 keeps unsuitable roles | not its own finding; cards 15 and 19 appear in finding 7's counts |
+| 3. R5 wrongly rejects clearance-optional postings | not its own finding; cards 08 and 12 appear in finding 7's counts |
+| 4. a queue edit between checks | found, and stronger than I predicted: finding 2 shows that editing the decision too passes the checker |
+| 5. the made-up board's 404 called a failure (my false positive) | not raised |
+
+What I did not predict: findings 1, 3, and 5 to 14. The largest is finding 1: the pieces still missing at the frozen
+commit.
 
 ## 7. Gap Account
 
