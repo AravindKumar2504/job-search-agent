@@ -8,7 +8,7 @@ Code ran every step; no new decision was made.
 | watchers | 2:12 AM | W1 (OpenAI) finished; W2 ended incomplete, as designed (the made-up board answered HTTP 404); Verkada and Palantir were read | `runs/2026-12-09T071253.367729Z-W1/`, `runs/2026-12-09T071256.203816Z-W2/` |
 | gate status | 2:13 AM | 0 open yes, 4 postings in the queue, 1 deferred; 6 waiting | `python3 -m job_agent gate-status` |
 | the queued postings, re-read | 2:13 AM | all 4 still listed on OpenAI's board, every bound field unchanged | a one-off comparison with the newest saved answer, by Claude Code (the gate never re-checks a queued posting: APPROVAL.md Section 9, known gap 1) |
-| the controlled failure | 2:20 AM | triggered, caught by the independent checker, my prediction held | [CONTROLLED-FAILURE.md](CONTROLLED-FAILURE.md) |
+| the controlled failure | 2:14 AM | triggered, caught by the independent checker, my prediction held | [CONTROLLED-FAILURE.md](CONTROLLED-FAILURE.md) |
 
 ## What changed overnight
 

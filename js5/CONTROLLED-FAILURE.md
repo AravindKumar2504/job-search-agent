@@ -120,4 +120,14 @@ Overall: 1 proposal folder(s); 6 passed, 0 failed, 1 informational, 0 broken. Ex
 
 ## My reviewed recovery
 
-Waiting for my review.
+Decided by me on Wednesday 2026-12-09 ("C: both"), from three options Claude Code laid out, and written into
+[APPROVAL.md](../APPROVAL.md) version 1.2, approved the same day:
+
+- **The claim is narrowed.** Section 9 no longer lets the gate claim the queue is right between uses: it checks the
+  queue when a use writes it and when a later use reads it, and only the independent checker sees an edit in
+  between.
+- **A rule closes the window in practice.** Before anyone works the queue, the independent checker must pass right
+  before (rule 1). If it fails, nobody works the queue and I pause the agent until I know why.
+
+The mechanical part, restoring the file and seeing the checker pass again, is section 6 above. No code changed: the
+gate and the checker already behave this way; version 1.2 changes what is promised and what a person must do.

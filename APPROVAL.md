@@ -1,5 +1,8 @@
 # APPROVAL.md: who may say yes to the shortlist, and what a yes allows
 
+Version 1.2, 2026-12-09: my reviewed recovery from the controlled failure (rule 1's new paragraph, one line in
+Section 9). I approved it on Wednesday 2026-12-09 at 2:19 AM ET ("Yes, apply it").
+
 Version 1.1, 2026-12-07. Version 1.0 was written before any gate code existed (JS5: the
 gate, the register and the supervised run). 1.1 adds what Claude Code wrote down while building the gate, what a
 recorded red-team attack on the gate found, and answers to the independent checker's questions (see the changelog).
@@ -24,6 +27,12 @@ never applies, fills a form, emails or messages anyone, logs in or opens a posti
 laptop.
 
 *Claude Code proposed this; I accepted it.*
+
+**Before anyone works the queue** (added 2026-12-09, my recovery from the controlled failure): the independent
+checker, `python3 tools/check_approval.py --all`, must pass right before. If it fails, nobody works the queue, and I
+pause the agent until I know why ([js5/CONTROLLED-FAILURE.md](js5/CONTROLLED-FAILURE.md)).
+
+*My choice, from the options Claude Code laid out after the failure.*
 
 ### 2. Who decides
 
@@ -129,7 +138,7 @@ output existed then.
 
 | Rule | Decided by |
 |---|---|
-| 1. What a yes allows | Claude Code proposed; I accepted |
+| 1. What a yes allows | Claude Code proposed; I accepted. The check before working the queue is my choice (2026-12-09) |
 | 2. Who decides | Claude Code proposed; I accepted |
 | 3. What cancels a yes | Claude Code proposed the list; I marked every item and chose whole-decision review |
 | 4. How long a yes lasts | Claude Code proposed; I accepted |
@@ -573,6 +582,9 @@ this version from this file after my approval of 2026-12-07.
 
 **It may not claim:**
 
+- that the queue is right between uses: the gate checks the queue when a use writes it and when a later use reads it
+  (Section 4, step 8). An edit in between is seen only by the independent checker, which rule 1 requires before
+  anyone works the queue (the controlled failure, 2026-12-09);
 - that I read every word: the clock measures time, not reading;
 - authentication: the approver is a typed name, not a login;
 - that any employer or Office of Global Services advisor was asked: in the course run nobody is contacted;
@@ -612,6 +624,9 @@ The commands exit 0 when done, 1 for "not yet" (nothing written), 2 for broken i
 ## Changelog
 
 - 1.0, 2026-12-06: first version, written before any gate code; approved 11:09 PM ET.
+- 1.2, 2026-12-09: my reviewed recovery from the controlled failure (`js5/CONTROLLED-FAILURE.md`): before anyone
+  works the queue, the independent checker must pass (rule 1), and Section 9 no longer lets the gate claim the queue
+  is right between uses. No other rule and no expected outcome in Section 7 changed.
 - 1.1, 2026-12-06 to 2026-12-07, approved 2026-12-07 at 5:47 PM ET with both known gaps kept: what Claude Code
   wrote down while building the gate, inside rules 1 to 5. No rule in Section 1 and no expected outcome in Section 7 changed.
   - The files, for the independent checker: the proposal file, `review.json`, what closing writes, refused-use
