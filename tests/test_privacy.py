@@ -23,9 +23,10 @@ PHONE = re.compile(r"(?<![\d-])(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]\d{4}(?
 # there is never a real one; boundary case 3 needs "api.lever.co@evil.example", a URL trick, not a contact.
 ALLOWED_EMAIL_ENDINGS = ("@example.com", ".example", "@users.noreply.github.com")
 # Public addresses printed in a company's own postings (not anyone's personal contact), allowed only in
-# saved board answers (runs/) and test fixtures (tests/fixtures/). Each one is added by a reviewed commit.
+# saved board answers (runs/, and js5/runs/ where the approval gate saves its fetch at use) and test fixtures
+# (tests/fixtures/). Each one is added by a reviewed commit.
 PUBLIC_BOARD_ADDRESSES = {"accommodations" + "@" + "palantir.com"}  # split so this file does not hold it
-PUBLIC_BOARD_FOLDERS = ("runs/", "tests/fixtures/")
+PUBLIC_BOARD_FOLDERS = ("runs/", "js5/runs/", "tests/fixtures/")
 SKIP_DIRS = {".git", "__pycache__", ".venv", "venv", "scratch", "tmp"}
 
 
