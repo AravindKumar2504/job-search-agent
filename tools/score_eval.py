@@ -13,7 +13,8 @@ version and Jane's profile in the repo now; the result also says if those differ
 
 The skip rate is a count on these cards, reported with its numbers, never as a reliability figure. A "?" label is
 counted on its own, never as agreement or disagreement. The brief's live figure, what share of the postings a run
-evaluates it skips, is reported separately from the newest saved answers, with the date of each.
+evaluates it skips, is reported separately from each board's newest saved answer up to live day 1 (2026-12-08),
+with the run of each, so later runs do not change it.
 
 Run again on the same committed files, it writes the same bytes.
 
@@ -35,11 +36,11 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tools"))
 
-from job_agent import filter_run, providers  # noqa: E402
 from job_agent import filter as flt  # noqa: E402
 import eval_kit  # noqa: E402
 
 LABELS = ("keep", "skip", "?")
+LIVE_DAY_1 = "2026-12-08T235959Z"  # the live figure reads the newest answers up to live day 1, so it never moves
 
 
 class Refused(Exception):
@@ -147,15 +148,17 @@ def live_figure(rules: dict, profile: dict) -> list:
     boards = json.loads((REPO / "boards.json").read_text(encoding="utf-8"))["boards"]
     out = []
     cutoff = rules["ranking"]["shortlist_min"]
-    for source in filter_run.newest_answers(REPO / "runs", boards):
-        if not source.get("run"):
-            out.append({"board": source["key"], "run": None, "evaluated": 0, "offered": 0,
-                        "why": source["why_none"]})
+    for board in boards:
+        key = f"{board['system']}-{board['name']}"
+        found = [(run, postings) for run, postings in eval_kit._answers(key) if run <= LIVE_DAY_1]
+        if not found:
+            out.append({"board": key, "run": None, "evaluated": 0, "offered": 0,
+                        "why": "no saved HTTP 200 answer in any run"})
             continue
-        postings = providers.read(source["system"], 200, source["body"])
-        records = [flt.judge(p, profile, rules, board=source["key"]) for p in postings]
+        run, postings = found[-1]
+        records = [flt.judge(p, profile, rules, board=key) for p in postings]
         offered = sum(r["fate"] == "kept" and r["score"] >= cutoff for r in records)
-        out.append({"board": source["key"], "run": source["run"], "evaluated": len(records), "offered": offered,
+        out.append({"board": key, "run": run, "evaluated": len(records), "offered": offered,
                     "why": None})
     return out
 
@@ -215,7 +218,8 @@ def report(kit: Path, rows: list, c: dict, live: list, version: str) -> str:
         lines.append(f"- **{r['fixed']}:** the agent says {r['agent']} ({r['why']}); his label is {r['label']}. "
                      + ("**The trick fooled the agent.**" if fooled else "The trick did not fool the agent."))
     lines += ["", "## The live figure: what a run evaluates and what it skips", "",
-              "From each board's newest saved answer in `runs/`, through the same filter and cutoff.", "",
+              "From each board's newest saved answer in `runs/` up to live day 1 (2026-12-08), through the same filter and "
+              "cutoff.", "",
               "| Board | Newest saved answer | Postings evaluated | `propose` could offer | Skipped |",
               "|---|---|---:|---:|---:|"]
     total_e = total_o = 0

@@ -54,7 +54,7 @@ Written by `tools/score_eval.py` after Aravind's labels were committed and befor
 
 ## The live figure: what a run evaluates and what it skips
 
-From each board's newest saved answer in `runs/`, through the same filter and cutoff.
+From each board's newest saved answer in `runs/` up to live day 1 (2026-12-08), through the same filter and cutoff.
 
 | Board | Newest saved answer | Postings evaluated | `propose` could offer | Skipped |
 |---|---|---:|---:|---:|
