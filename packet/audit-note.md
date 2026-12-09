@@ -100,20 +100,52 @@ finding 2 and the controlled failure.
 
 ### My prediction against what the reviewer found
 
-| My prediction (section 1) | What the reviewer found |
-|---|---|
-| 1. the approver is identified only by a typed name and code | not its own finding; it is the root of finding 2 (the decision file has no protection), and "who wrote what" is in what it could not check |
-| 2. R4 keeps unsuitable roles | not its own finding; cards 15 and 19 appear in finding 7's counts |
-| 3. R5 wrongly rejects clearance-optional postings | not its own finding; cards 08 and 12 appear in finding 7's counts |
-| 4. a queue edit between checks | found, and stronger than I predicted: finding 2 shows that editing the decision too passes the checker |
-| 5. the made-up board's 404 called a failure (my false positive) | not raised |
+| My prediction (section 1) | Score | What the reviewer found |
+|---|---|---|
+| 1. the approver is identified only by a typed name and code | partly matched | not its own finding; it is the root of finding 2 (the decision file has no protection), and "who wrote what" is in what it could not check |
+| 2. R4 keeps unsuitable roles | partly matched | not its own finding; cards 15 and 19 appear in finding 7's counts |
+| 3. R5 wrongly rejects clearance-optional postings | partly matched | not its own finding; cards 08 and 12 appear in finding 7's counts |
+| 4. a queue edit between checks | matched | found, and stronger than I predicted: finding 2 shows that editing the decision too passes the checker |
+| 5. the made-up board's 404 called a failure (my false positive) | missed: not raised | not raised |
 
 What I did not predict: findings 1, 3, and 5 to 14. The largest is finding 1: the pieces still missing at the frozen
 commit.
 
 ## 7. Gap Account
 
-**Waiting for me:** what a reviewer of that kind could never reach.
+From my notes of 2026-12-09, organized into the table by Claude Code. The cells are my words, lightly trimmed, except
+the "Why" cells for gaps 2, 4, 5, 6 and 7, which are Claude Code's short summaries of my point. Chapter 15's question for
+each gap: would a better prompt, a second run, a differently built reviewer or more evidence close it? If yes, it is a
+contingent miss; if it turns on the kind of reviewer this was (a Claude model reading only the repo), it is a
+structural gap for this review. "Structural" means for this kind of reviewer and access, not for all time.
+
+| Gap | Kind | Why | What could help | Accountable now |
+|---|---|---|---|---|
+| 1. Who wrote what | structural | A repo-only reviewer cannot fully prove who personally made each decision or wrote each part. | Signed commits, Canvas timestamps and saved records. | I am, for honestly identifying my own work and Claude's work. |
+| 2. Order of work | contingent | The order can be shown with better records. | Outside timestamps, saved snapshots, and an encrypted record of the labels before opening the results. | I am, for confirming that I followed the required order. |
+| 3. Whether I read the postings, and how I used AI | structural | The repository cannot prove what I personally read or how much help I used. | Review records, screen recordings and notes made at the time; the timer alone is not proof. | I am, for explaining honestly how I reviewed the postings. |
+| 4. What the live boards returned | contingent | Better evidence can be gathered. | Timestamped original responses, provider records and an independent live fetch. | I am, for checking that the saved results represent what the boards actually returned. |
+| 5. Outside the repository | contingent | Some of it can be inspected. | Inspecting my private folder, scheduled tasks, local transcripts and deletion records. | I am, for checking what remains outside the repository and whether the retention rules are followed. |
+| 6. Course folder and Canvas zip | contingent | It can be checked at submission. | Comparing file checksums against the final committed version and checking the actual Canvas upload. | I am, for checking the final submission. |
+| 7. The boards' terms of use | contingent | A qualified reader can close it. | A qualified legal review of the current terms, the API documentation and robots.txt. | I am, for deciding whether the project should keep using these sources. |
+| 8. Real F-1 eligibility and domain experience | structural for a repo-only reviewer | The reviewer cannot determine whether a job's clearance or export-control wording actually makes someone in Jane's situation ineligible. | Written clarification from the employer and guidance from Northeastern's Office of Global Services. | I am, for escalating uncertain cases instead of assuming eligibility. |
+| 9. Personal relationship and job fit | structural | The reviewer cannot know all my career priorities, employer preferences, referrals or circumstances. | My own updated preferences and decisions. | I am, for deciding whether a posting is actually worth pursuing. |
+| 10. Stakes and consequences | structural | The reviewer does not experience the consequences of a wrong recommendation, a missed opportunity or a poor grade. | Monitoring, documented risks and rollback procedures can reduce the risks. | I am, for deciding whether I trust the agent enough to use it. |
+| 11. The same-model blind spot | contingent | Claude reviewed work that Claude Code mostly built, so they may share weaknesses; a differently built reviewer could close it. | An independent review by a classmate, a TA or a reviewer who did not build the project. | I am, for considering that feedback and deciding what to change. |
+
+*Claude Code, from the record, kept apart from my words:*
+
+- **2.** The seal's SHA-256 was published before I labeled, but the sealed file sat unencrypted in the repo (the reviewer's "could not check").
+- **3.** My words of 2026-12-09 are in LIVE-DAY-1.md, and rule 5 now says the clock is never proof (APPROVAL.md 1.3).
+- **4.** Each saved answer carries its SHA-256, but no outside timestamp.
+- **6.** Not done yet: nothing is posted or uploaded.
+- **7.** A model read the terms pages and API docs on 2026-12-09 (js5/TERMS-OF-USE-2026-12-09.md); that is not a legal review.
+- **8.** This is the register's stop-and-ask case (REGISTER.md, Deferral).
+- **11.** Not done yet: no second reviewer has looked.
+
+**Overall, in my words:** the repository review was useful, but it cannot establish everything about my personal
+decisions, real-world eligibility or the way I would use this agent. I remain responsible for those decisions and for
+the limitations I choose to accept.
 
 ## 8. Sign-off
 
