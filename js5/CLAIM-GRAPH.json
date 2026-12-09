@@ -90,11 +90,24 @@
    "evidence": [
     {
      "file": "APPROVAL.md",
-     "quote": "**At most 5 per proposal:** `propose` refuses to build a bigger one (rule 5)."
+     "quote": "- 3 postings per sitting (revised in 1.3; it was 5)."
     },
     {
      "file": "APPROVAL.md",
      "quote": "If more than 15 are waiting, intake pauses."
+    },
+    {
+     "file": "job_agent/approval.py",
+     "quote": "BUDGET = 3  # rule 5 (1.3): postings per proposal"
+    },
+    {
+     "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.test_approval.GateCases.test_g14_from_version_1_3_four_postings_are_refused_and_three_allowed"
+     ],
+     "expect": "OK"
     }
    ]
   },

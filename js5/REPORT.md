@@ -12,7 +12,7 @@ it. One claim was removed because no record supported it; the graph shows it and
 - **C3.** On live day 1 I approved 4 postings and deferred 1, in a measured review time of 3 min 58 s.
 - **C4.** At use, a fresh fetch found all 5 postings present and unchanged, and exactly the 4 approved ones were written to Jane's queue.
 - **C5.** The independent checker, which imports nothing from the agent, passed 6 checks and failed none on that decision.
-- **C6.** One proposal holds at most 5 postings, and intake pauses when more than 15 are waiting.
+- **C6.** After my measured review time, rule 5 was revised from 5 to 3 postings a proposal, and intake still pauses when more than 15 are waiting.
 
 ## The evaluation set
 

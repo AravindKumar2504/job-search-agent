@@ -26,6 +26,9 @@ and fixed on 2026-12-09 (11cd57a, 2:24 AM), about 9 hours later. The run's own r
 - **What there was to read:** the five descriptions hold 4,920 words. 3,304 of them are not shared with another
   posting in the proposal: the four OpenAI postings repeat the same company text.
 - **How I read them, in my words:** "I read them fully" (2026-12-08).
+- **Added 2026-12-09, in my words, when I revised rule 5:** my 3 minutes 58 seconds "does not prove that I read
+  every posting fully, especially since I used AI assistance to review the postings." Rule 5 now holds 3 postings a
+  sitting, and I review each full posting myself before approving (APPROVAL.md 1.3).
 - **What the clock can show:** time, not reading. Nothing in the gate can confirm how closely a posting was read; that
   stays a "Not checked" item.
 - **Rule 5:** its 25 minutes for 5 postings was an estimate until this measurement. One sitting is one measurement;

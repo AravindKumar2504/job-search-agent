@@ -727,7 +727,12 @@ class CheckerTest(unittest.TestCase):
                 code, output = fx.check()
                 self.assertEqual(code, expected, output)
                 if expected:
-                    self.assertIn("6 postings; a proposal holds at most 5 (rule 5)", failures(output))
+                    self.assertIn("6 postings; a proposal created then holds at most 5 (rule 5)", failures(output))
+
+    def test_from_version_1_3_a_proposal_holds_at_most_3(self):  # G14, rule 5 as revised in 1.3
+        self.assertEqual(check_approval.max_postings(check_approval.parse_time("2026-12-09T11:59:59Z")), 5)
+        self.assertEqual(check_approval.max_postings(check_approval.parse_time("2026-12-09T12:00:00Z")), 3)
+        self.assertEqual(check_approval.max_postings(None), 3)
 
     def test_an_empty_or_missing_field_fails(self):  # G15
         fx = Fixture(self)

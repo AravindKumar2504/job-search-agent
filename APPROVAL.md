@@ -1,5 +1,10 @@
 # APPROVAL.md: who may say yes to the shortlist, and what a yes allows
 
+Version 1.3, 2026-12-09: after the outside review: rule 1 says what the check before working the queue cannot
+catch (finding 2); rule 5 is revised to 3 postings a sitting, after my measured review time (finding 3); Section 9 and
+the budget's lines in Sections 2, 3, 6 and 7 and the Commands table follow. I approved it on Wednesday 2026-12-09 at
+5:23 AM ET ("Approve and commit").
+
 Version 1.2, 2026-12-09: my reviewed recovery from the controlled failure (rule 1's new paragraph, one line in
 Section 9). I approved it on Wednesday 2026-12-09 at 2:19 AM ET ("Yes, apply it").
 
@@ -31,6 +36,11 @@ laptop.
 **Before anyone works the queue** (added 2026-12-09, my recovery from the controlled failure): the independent
 checker, `python3 tools/check_approval.py --all`, must pass right before. If it fails, nobody works the queue, and I
 pause the agent until I know why ([js5/CONTROLLED-FAILURE.md](js5/CONTROLLED-FAILURE.md)).
+
+**What that check catches, and what it does not** (added in 1.3, after the outside review, finding 2): it catches
+the queue edited by itself, as in the controlled failure. It does not catch the queue edited together with the
+decision record: the decision's confirmation is copied from the fingerprint in the same folder, so someone who changes
+both files passes every check. Nothing here protects against someone who can edit files on this laptop (Section 9).
 
 *My choice, from the options Claude Code laid out after the failure.*
 
@@ -78,13 +88,28 @@ if a posting closes.
 
 ### 5. My attention budget
 
-- 5 postings per sitting, about 25 minutes, reading each one in full.
+- 3 postings per sitting (revised in 1.3; it was 5). I review each full posting myself before approving it.
 - The rest wait in rank order for the next sitting.
 - If more than 15 are waiting, intake pauses.
 - Waiting never becomes approval.
+- My review time is recorded, but it is never treated as proof that I read everything.
+- The 3 holds for every proposal created at or after 2026-12-09T12:00:00Z (7 AM ET). A proposal created before
+  then was made under the 5 of versions 1.0 to 1.2 and is checked against 5. No proposal was made between live day 1
+  and that time.
 
-*Claude Code proposed this; I accepted it. The 25 minutes is an estimate (about 1,000 words a posting) until my review
-time is measured on live day 1.*
+*Claude Code proposed the first version (5 postings, about 25 minutes); I accepted it. The 25 minutes was an estimate
+(about 1,000 words a posting).*
+
+**Measured** (added in 1.3, after the outside review, finding 3): on live day 1 (2026-12-08) my review took
+3 minutes 58 seconds for 5 postings holding 4,920 words, 3,304 of them not shared with another posting
+([js5/LIVE-DAY-1.md](js5/LIVE-DAY-1.md)). My plan says a time far from 25 minutes means revising this rule
+([packet/plan.md](packet/plan.md)).
+
+**My decision (2026-12-09), from my notes, organized by Claude Code:** I revise the rule. Five postings with about
+4,920 words is a lot to review in one sitting. My 3 minutes 58 seconds does not prove that I read every posting fully,
+especially since I used AI assistance to review the postings. So the limit is now 3 postings a sitting, the rest wait
+in rank order, intake still pauses above 15, I review each full posting myself before approving it, and the measured
+time is recorded but never taken as proof that I read everything.
 
 ### 6. No, not yet, and someone else: my examples
 
@@ -142,7 +167,7 @@ output existed then.
 | 2. Who decides | Claude Code proposed; I accepted |
 | 3. What cancels a yes | Claude Code proposed the list; I marked every item and chose whole-decision review |
 | 4. How long a yes lasts | Claude Code proposed; I accepted |
-| 5. Attention budget | Claude Code proposed; I accepted (an assumption until measured) |
+| 5. Attention budget | Claude Code proposed 5; I accepted. Revised to 3 by my decision after live day 1's measurement (1.3) |
 | 6. Examples | mine; Claude Code added the defer note and the escalate example's real posting from the record |
 | 7. Failure sentence | mine |
 | 8. Two tricks | mine; the notes under them are Claude Code's |
@@ -156,7 +181,7 @@ The agent's shortlist reaches me as a proposal: one file holding chapter 13's si
 |---|---|
 | action | `write-apply-queue`: write one new version of Jane's apply queue holding the approved postings |
 | target | the queue folder `js5/queue/`, and each posting by board system, board name, posting id and link |
-| reason | kept by FILTER.md (its version) for Jane Doe, and within the top 5 postings not yet decided |
+| reason | kept by FILTER.md (its version) for Jane Doe, and within the top N postings not yet decided, N being rule 5's budget when the proposal is made (3 from 1.3; 5 before) |
 | effects | one new local file. Nothing is sent, no account is touched, no posting link is opened |
 | evidence | FILTER.md's version, the SHA-256 of Jane's profile file, and each posting's content exactly as fetched. The run folder and the saved answers' SHA-256 are listed beside it for the record |
 | rollback | partial. A later queue version replaces this one, and the file can be deleted. Nothing outside the laptop changes, so nothing outside needs undoing. If a person has already applied by hand from the queue, the agent cannot undo that |
@@ -276,7 +301,7 @@ checker rebuilds the postings from the saved raw answers with its own code, usin
 interface as part of the control, so the page:
 
 - starts with the action, the target and the effects, then the rollback limit, where it cannot be missed;
-- shows at most 5 postings (rule 5), each with its rank, score and cautions, then the full posting text exactly as
+- shows at most 3 postings (rule 5; 5 for a proposal made before 1.3), each with its rank, score and cautions, then the full posting text exactly as
   bound, nothing truncated;
 - marks each posting new, unchanged or changed since my last review, naming the changed fields;
 - shows each posting's location facts beside its locations;
@@ -442,7 +467,8 @@ Section 2).
 
 ## Section 6: Attention budget and the waiting list (drafted by Claude Code)
 
-- **At most 5 per proposal:** `propose` refuses to build a bigger one (rule 5).
+- **At most 3 per proposal:** `propose` refuses to build a bigger one (rule 5, 1.3). A proposal created before
+  2026-12-09T12:00:00Z is held to the 5 it was made under.
 - **Rank order:** postings that qualify but are not proposed wait in FILTER.md's rank order. That order is fixed
   before anything is called urgent, and the agent writes no urgency words.
 - **Intake pause:** if more than 15 postings are waiting, `propose` adds no new postings to the waiting list, and the
@@ -489,7 +515,7 @@ Section 2).
 | G11 | a second use of the same decision | refused (already closed) |
 | G12 | two uses of one decision at the same moment, from two processes | exactly one writes the queue |
 | G13 | revoked before use; revoked after use | use refused; revocation refused |
-| G14 | a proposal of 6 postings; of 5 | refused; allowed |
+| G14 | created at or after 2026-12-09T12:00:00Z: a proposal of 4 postings; of 3. Created before: of 6; of 5 | refused; allowed. Refused; allowed |
 | G15 | a proposal missing `rollback`, or with an empty field | refused before review |
 | G16 | a posting flagged "cannot tell" (unclear location) | passes the structure check, and the page shows the flag; the outcome is mine, never the gate's |
 | G17 | FILTER.md's version changes between decision and use | use refused |
@@ -589,7 +615,8 @@ this version from this file after my approval of 2026-12-07.
 - authentication: the approver is a typed name, not a login;
 - that any employer or Office of Global Services advisor was asked: in the course run nobody is contacted;
 - that an approved posting is a good job for Jane;
-- protection against someone editing files on this laptop;
+- protection against someone editing files on this laptop: a decision record edited together with the queue passes
+  the independent checker too (the outside review, 2026-12-09, finding 2);
 - anything about other machines or other clocks.
 
 **Known gaps (I kept both as known gaps on 2026-12-07):**
@@ -604,7 +631,7 @@ this version from this file after my approval of 2026-12-07.
 
 | Command | What it does |
 |---|---|
-| `python3 -m job_agent propose` | builds a proposal from the newest saved answers: at most 5 postings, in rank order; prints its id and fingerprint |
+| `python3 -m job_agent propose` | builds a proposal from the newest saved answers: at most 3 postings (rule 5, 1.3), in rank order; prints its id and fingerprint |
 | `python3 -m job_agent review <proposal id>` | writes REVIEW.md, records the start time, prints the confirmation code |
 | `python3 -m job_agent decide <proposal id>` | asks for each posting's outcome and reason, then my name and the code; writes decision.json once |
 | `python3 -m job_agent use <decision id>` | the check at the moment of use (Section 4); writes the queue, or records why not |
@@ -624,6 +651,12 @@ The commands exit 0 when done, 1 for "not yet" (nothing written), 2 for broken i
 ## Changelog
 
 - 1.0, 2026-12-06: first version, written before any gate code; approved 11:09 PM ET.
+- 1.3, 2026-12-09, approved 5:23 AM ET: after the outside review (`js5/review/2026-12-09T075807Z/`): rule 1 says the check before
+  working the queue does not catch a queue edited together with the decision (finding 2); rule 5 revised from 5 to 3
+  postings a sitting, for proposals created from 2026-12-09T12:00:00Z, with the measured review time recorded and
+  never taken as proof of reading (finding 3); Section 9 says the same as rule 1; Section 2's reason, Section 3's review page, Section 6's
+  budget, G14 in Section 7 and the propose command follow rule 5. No other rule and no other expected outcome
+  changed.
 - 1.2, 2026-12-09: my reviewed recovery from the controlled failure (`js5/CONTROLLED-FAILURE.md`): before anyone
   works the queue, the independent checker must pass (rule 1), and Section 9 no longer lets the gate claim the queue
   is right between uses. No other rule and no expected outcome in Section 7 changed.

@@ -10,6 +10,7 @@ which one; the gates themselves are in [gates.md](gates.md).
   ([GATE.md](../GATE.md)). The supervised run makes **no Claude calls**: the watchers (`search`) and the gate are
   plain code.
 - **My attention:** at most 5 postings a sitting, about 25 minutes, an estimate until it is measured on live day 1
+  (*added 2026-12-09:* measured at 3 min 58 s; revised to 3 postings a sitting in APPROVAL.md 1.3)
   ([APPROVAL.md](../APPROVAL.md), rule 5).
 - **Calendar:** everything by Sunday 2026-12-13, 11:59 PM ET, with Saturday kept for the push and the zip.
 
@@ -32,7 +33,8 @@ which one; the gates themselves are in [gates.md](gates.md).
 ## Replanning triggers
 
 - **My measured review time is far from 25 minutes for 5 postings:** rule 5's budget is revised in a new version of
-  APPROVAL.md, with my decision, not quietly.
+  APPROVAL.md, with my decision, not quietly. (*Added 2026-12-09:* this trigger fired, and was acted on only after the
+  outside review pointed it out (finding 3): APPROVAL.md 1.3.)
 - **The skip rate is under half:** it is reported as found. FILTER.md is not tuned to reach a number after seeing the
   cards.
 - **The gate and the independent checker disagree:** the run stops and the disagreement is investigated before

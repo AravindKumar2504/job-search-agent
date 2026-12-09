@@ -8,7 +8,8 @@ records are not copied into it):
   1. copies the used proposal's folder, its fresh fetch, Jane's queue, FILTER.md, Jane's profile and boards.json;
   2. runs the independent checker (tools/check_approval.py) on the copy: the baseline;
   3. the failure: adds to queue.v1.json, by hand, the posting he DEFERRED in the same proposal, in both `postings` and
-     `added`, as a careful forger would; same decision, same fingerprint;
+     `added`; same decision, same fingerprint. A forger who also edited decision.json would pass the checker (the
+     outside review of 2026-12-09, finding 2), so this triggers only the failure the prediction named;
   4. asks the gate what it knows now: its status report, which counts what its decisions put in the queue;
   5. runs the independent checker again;
   6. calls the gate's own queue check (APPROVAL.md Section 4, step 8), the one a later `use` runs before closing a

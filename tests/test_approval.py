@@ -317,6 +317,19 @@ class GateCases(unittest.TestCase):
                                  profile_sha256=PROFILE, answers_from={}, now=T0)
         self.assertEqual(len(five["bound"]["target"]["postings"]), 5)
 
+    def test_g14_from_version_1_3_four_postings_are_refused_and_three_allowed(self):
+        start = gate.parse_utc(gate.BUDGET_FROM)
+        with self.assertRaises(Refused):
+            gate.new_proposal([posting(i) for i in range(1, 5)], filter_version=FILTER_VERSION,
+                              profile_sha256=PROFILE, answers_from={}, now=start)
+        three = gate.new_proposal([posting(i) for i in range(1, 4)], filter_version=FILTER_VERSION,
+                                  profile_sha256=PROFILE, answers_from={}, now=start)
+        self.assertIn("within the top 3 postings", three["bound"]["reason"])
+        self.assertEqual(gate.budget_at(start - timedelta(seconds=1)), 5)  # made under 1.2, held to its 5
+        old = gate.new_proposal([posting(i) for i in range(1, 6)], filter_version=FILTER_VERSION,
+                                profile_sha256=PROFILE, answers_from={}, now=start - timedelta(seconds=1))
+        self.assertEqual(gate.proposal_problems(old), [])  # still valid when read back later
+
     # G15
     def test_g15_a_proposal_missing_rollback_or_with_an_empty_field_is_refused_before_review(self):
         for field, value in (("rollback", KeyError), ("reason", ""), ("effects", "   "), ("evidence", {})):

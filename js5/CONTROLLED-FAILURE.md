@@ -126,8 +126,12 @@ Decided by me on Wednesday 2026-12-09 ("C: both"), from three options Claude Cod
 - **The claim is narrowed.** Section 9 no longer lets the gate claim the queue is right between uses: it checks the
   queue when a use writes it and when a later use reads it, and only the independent checker sees an edit in
   between.
-- **A rule closes the window in practice.** Before anyone works the queue, the independent checker must pass right
+- **A rule narrows the window.** Before anyone works the queue, the independent checker must pass right
   before (rule 1). If it fails, nobody works the queue and I pause the agent until I know why.
+- **What the rule does not close** (added 2026-12-09, after the outside review, finding 2): the checker catches the
+  queue edited by itself, as here. Someone who edits the decision record as well as the queue passes every check,
+  because the decision's confirmation is copied from the fingerprint in the same folder. APPROVAL.md 1.3 says so in
+  rule 1 and Section 9.
 
 The mechanical part, restoring the file and seeing the checker pass again, is section 6 above. No code changed: the
 gate and the checker already behave this way; version 1.2 changes what is promised and what a person must do.

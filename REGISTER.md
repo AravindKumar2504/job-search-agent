@@ -30,18 +30,32 @@ control was actually run), verified (checked by something independent).
 | `tools/**` | checkers and scripts: planted mistakes, the register checker, the independent approval checker | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
 | `tests/*.py` | the tests, my own two tests among them | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
 | `tests/fixtures/**` | made-up postings and board answers for the tests | synthetic | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
-| `persona/jane-doe.json` | Jane Doe's profile; Jane is fictional | synthetic | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
+| `persona/jane-doe.json` | Jane Doe's profile; Jane is fictional. One line is personal: its `_comment` says her situation is like mine (F-1, not a U.S. person, needs H-1B sponsorship later, May 2027 start), published by me (see below) | synthetic | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
 | `boards.json`, `boards/**`, `state/**` | the course board list and what the loop remembers per board (posting ids and content hashes) | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
-| `runs/**` | saved answers from public job boards (copies of public postings, each with its SHA-256), traces and reports | public | this repo, GitHub (public) | indefinite | kept through grading for audit; local working copies deleted 30 days after grading; git history keeps them | confirmed |
+| `runs/**` | saved answers from public job boards (copies of public postings, each with its SHA-256), traces and reports. The saved Claude prompts in `runs/*/claude/` copy Jane's profile, so they repeat its one personal line (see below) | public | this repo, GitHub (public) | indefinite | kept through grading for audit; local working copies deleted 30 days after grading; git history keeps them | confirmed |
 | `js5/runs/**` | the gate's fresh fetch at the moment of use (saved board answers) | public | this repo, GitHub (public) | indefinite | kept through grading for audit; local working copies deleted 30 days after grading; git history keeps them | listed |
 | `js5/approvals/**` | the gate's records: proposals, review pages, my decisions with reasons, revocations, closings, refused uses | personal | this repo, GitHub (public) | indefinite | kept through grading and 90 days after; then local copies deleted where possible; git history keeps them | listed |
 | `js5/queue/**` | Jane's apply queue: the postings I approved, as I reviewed them; nobody applies from it | synthetic | this repo, GitHub (public) | indefinite | kept as written while the course runs; after grading the whole folder is deleted by hand; git history keeps it | listed |
 | `js5/attack/**` | the recorded red-team attack on the gate, its scripts and reruns | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
 | `js5/eval/**` | JS5's evaluation set: blind cards of public postings, the two made-up tricks, sealed kinds | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
-| `experiment/**`, `prompts/**`, `labels/**`, `filter-drafts/**` | JS2's experiment and labels, and the filter's drafts | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
+| `experiment/**`, `prompts/**`, `labels/**`, `filter-drafts/**` | JS2's experiment and labels, and the filter's drafts. The saved prompts copy Jane's profile, so they repeat its one personal line (see below) | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
 | `js1/ACTION-SURFACE.md`, `js1/DECISIONS.md`, `js1/README.md`, `js1/SOURCES.md`, `js2/MY-CHECKS.md`, `js2/README.md`, `js2/REVIEW-PACKET.md`, `js2/SOURCES.md`, `js3/README.md`, `js3/SIGNOFF.md`, `js3/SOURCES.md`, `js3/audit/**`, `js3/checks/**`, `js3/claims/**`, `js3/filter-run/**`, `js3/fresh/**`, `js3/heldout/**`, `js3/mcp/**`, `js3/score/**`, `js4/**`, `js5/*.md`, `js5/CLAIM-GRAPH.json`, `js5/review/**`, `js5/day2/**`, `js5/checker-helper/**`, `packet/**` | each assignment's write-ups, checks, claims and evidence | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
 | `FRICTIONAL.md`, `js1/FRICTIONAL.md`, `js2/FRICTIONAL.md`, `js3/FRICTIONAL.md` | my dated working notes: what I tried, checked, changed and accepted or rejected | personal | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
-| `APPROVAL.md`, `BOUNDARY-TESTS.md`, `CONTRACT.md`, `FILTER-CHANGES-PENDING.md`, `FILTER.md`, `GATE.md`, `LABELING-RULE.md`, `PERSONAL.md`, `PLAN.md`, `README.md`, `REGISTER.md`, `SOURCES.md`, `.gitignore` | the project's rules, contracts and documents | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
+| `APPROVAL.md`, `BOUNDARY-TESTS.md`, `CONTRACT.md`, `FILTER-CHANGES-PENDING.md`, `FILTER.md`, `GATE.md`, `LABELING-RULE.md`, `PERSONAL.md`, `PLAN.md`, `README.md`, `REGISTER.md`, `SOURCES.md`, `.gitignore` | the project's rules, contracts and documents. Two lines are personal: README.md line 16 and CONTRACT.md line 111 state my own visa situation, in my words (see below) | public | this repo, GitHub (public) | indefinite | not deleted; git history keeps every version | listed |
+
+**Personal lines inside files labeled public or synthetic** (added 2026-12-09, after the outside review, finding 14,
+by my choice):
+
+- One fact about me, my visa situation (F-1 student, not a U.S. person, needs H-1B sponsorship later, earliest
+  full-time start May 2027), is published by me in this repo: in `persona/jane-doe.json`'s `_comment`, in README.md
+  line 16 and in CONTRACT.md line 111.
+- The persona's comment is also copied word for word into the saved Claude prompts: 205 files in all hold it,
+  counting the persona, in `experiment/` and `runs/*/claude/`. Those are records kept as they were sent, so they are
+  not edited.
+- Those lines are personal, mine, and published by me. The rest of Jane's profile is synthetic, and the rest of those
+  files keeps its label. Git history keeps every version, so deleting the lines now would not unpublish them.
+- *Claude Code, from the record:* the count is `git grep -l "She has a situation like the author's" | wc -l` on
+  2026-12-09.
 
 ### Places outside this repo
 

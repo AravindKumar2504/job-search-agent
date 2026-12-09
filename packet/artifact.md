@@ -32,7 +32,7 @@ The agent itself: `python3 -m job_agent`, Python 3.9 or later, standard library 
 | Command | What it does |
 |---|---|
 | `search --worker W1`, `search --worker W2` | the watchers: fetch the boards, save the answers, filter |
-| `propose` | at most 5 postings for one sitting, bound by a fingerprint |
+| `propose` | at most 3 postings for one sitting (APPROVAL.md 1.3; 5 before), bound by a fingerprint |
 | `review <proposal id>` | the review page and the confirmation code; starts the review clock |
 | `decide <proposal id>` | my outcome for each posting, once |
 | `use <decision id>` | the fresh fetch, every check at the moment of use, then the queue |

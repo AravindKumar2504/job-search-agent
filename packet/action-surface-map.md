@@ -14,7 +14,7 @@ outside it exists for the agent.
 | save answers, state and traces | write | files under `runs/` and `state/` only (`policy.Files`) | GATE.md | no | yes, locally; not once committed |
 | filter and score postings | propose | local code reading FILTER.md's rules | FILTER.md (mine) | no | yes |
 | ask Claude to judge a posting (`run` only) | read and propose | up to 20 calls a run through the Claude Code CLI; the posting's text goes to Anthropic | GATE.md's Claude budget; public posting text only | yes: Anthropic | no; the JS5 supervised run uses `search` and the gate, which make no Claude calls |
-| `propose` | propose | writes a new proposal folder under `js5/approvals/` | APPROVAL.md Section 2: at most 5 postings, bound by a fingerprint | no | yes; a proposal is never overwritten |
+| `propose` | propose | writes a new proposal folder under `js5/approvals/` | APPROVAL.md Section 2: at most 3 postings (1.3; 5 before), bound by a fingerprint | no | yes; a proposal is never overwritten |
 | `review` | write | writes REVIEW.md and the confirmation code | APPROVAL.md Section 3 | no | yes |
 | `decide` | write | records my decision once | **only me**, with the confirmation code (rule 2) | no | a decision is never edited; I can revoke it unused |
 | `use` | write | fetches the boards again, then writes one new queue version under `js5/queue/` | **only with my valid yes**, used once, within 24 hours, and only if nothing in rule 3 changed (Section 4) | the fresh fetch, as above | partial: a later version replaces it and the file can be deleted; a person who already applied by hand cannot be undone |

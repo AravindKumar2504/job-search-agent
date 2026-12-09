@@ -34,7 +34,9 @@ BOARDS = REPO / "boards.json"
 
 APPROVER = "aravind"  # rule 2: the only allowed value
 AUTHORITY = "I run this agent and answer for what it writes (APPROVAL.md, rule 2)"
-BUDGET = 5  # rule 5: postings per proposal
+BUDGET = 3  # rule 5 (1.3): postings per proposal
+BUDGET_BEFORE_1_3 = 5  # rule 5 (1.0 to 1.2): a proposal created before BUDGET_FROM was made under it
+BUDGET_FROM = "2026-12-09T12:00:00Z"  # rule 5 (1.3): a proposal created at or after this holds at most BUDGET
 WAIT_LIMIT = 15  # rule 5: more than this many waiting pauses intake
 LIFETIME = timedelta(hours=24)  # rule 4
 OUTCOMES = ("approve", "refuse", "defer", "escalate")
@@ -299,9 +301,20 @@ def sha256_file(path: Path) -> str:
 
 # ---------------------------------------------------------------- the proposal (Section 2)
 
+def budget_at(moment) -> int:
+    """Rule 5's budget in force at this moment: 3 from BUDGET_FROM (1.3), 5 before (1.0 to 1.2). An unreadable
+    time gets the smaller budget."""
+    try:
+        when = parse_utc(moment) if isinstance(moment, str) else _seconds(_aware(moment))
+    except Exception:  # BrokenInput, Refused or a wrong type: the smaller budget
+        return BUDGET
+    return BUDGET_BEFORE_1_3 if when < parse_utc(BUDGET_FROM) else BUDGET
+
+
 def new_proposal(postings: list, *, filter_version: str, profile_sha256: str, answers_from: dict, now: datetime,
-                 display: dict = None, budget: int = BUDGET) -> dict:
+                 display: dict = None, budget: int = None) -> dict:
     """A proposal from already-built bound postings. Refused if it breaks the shape or the budget (G14, G15)."""
+    budget = budget_at(now) if budget is None else budget
     postings = _scrub(copy.deepcopy(postings))
     boards = sorted({f"{p.get('system')}:{p.get('board')}" for p in postings if isinstance(p, dict)})
     bound = {
@@ -333,8 +346,9 @@ def _meaningful(value) -> bool:
     return value is not None and value is not False
 
 
-def proposal_problems(proposal, budget: int = BUDGET) -> list:
+def proposal_problems(proposal, budget: int = None) -> list:
     """Why a proposal cannot be reviewed: a missing or empty field, a broken posting, the budget, a bad fingerprint."""
+    budget = budget_at(proposal.get("created_at") if isinstance(proposal, dict) else None) if budget is None else budget
     if not isinstance(proposal, dict) or not isinstance(proposal.get("bound"), dict):
         return ["the proposal has no bound part"]
     bound, problems = proposal["bound"], []
@@ -618,9 +632,10 @@ def waiting_pool(current: dict, entries: list, now: datetime) -> tuple:
     return waiting, paused
 
 
-def propose(now: datetime, *, current: dict = None, approvals_root: Path = APPROVALS, budget: int = BUDGET) -> dict:
-    """Build and save the next proposal: at most 5 postings, in rank order; the rest wait (Section 6)."""
+def propose(now: datetime, *, current: dict = None, approvals_root: Path = APPROVALS, budget: int = None) -> dict:
+    """Build and save the next proposal: at most rule 5's budget (3 from 1.3), in rank order; the rest wait (Section 6)."""
     _aware(now)
+    budget = budget_at(now) if budget is None else budget
     current = current or current_shortlist()
     entries = history(approvals_root)
     waiting, paused = waiting_pool(current, entries, now)
@@ -629,7 +644,7 @@ def propose(now: datetime, *, current: dict = None, approvals_root: Path = APPRO
         return {"folder": None, "proposal": None, "waiting": 0, "intake_paused": paused}
     previous = _previous_postings(entries)
     display = {
-        "budget": budget, "budget_note": "rule 5; 25 minutes is an estimate until review time is measured",
+        "budget": budget, "budget_note": "rule 5; review time is recorded, never proof that every posting was read",
         "intake_paused": paused, "waiting": [r["_key"] for r in rest],
         "waiting_titles": [{"key": r["_key"], "title": r["title"], "score": r["score"]} for r in rest],
         "postings": [{"key": r["_key"], "rank": i + 1, "score": r["score"], "score_terms": r.get("score_terms"),
@@ -1326,7 +1341,7 @@ def status_report(entries: list, now: datetime) -> dict:
     by_status = {}
     for key, value in known.items():
         by_status.setdefault(value["status"], []).append(key)
-    return {"proposals": len(entries), "budget": BUDGET, "budget_note": "an assumption until review time is measured",
+    return {"proposals": len(entries), "budget": BUDGET, "budget_note": "rule 5 (1.3); review time is recorded, never proof that every posting was read",
             "review_minutes": minutes, "outcomes": counts, "postings_by_status": by_status,
             "held_escalations": [{"posting": k, "waits_for": v["escalated_to"]} for k, v in known.items()
                                  if v["status"] == "held"], "invalid_decisions": invalid}

@@ -17,7 +17,7 @@ The one consequential action in this project is writing a posting to Jane's appl
 | rollback limits | partial: a later queue version replaces this one and the file can be deleted; if a person already applied by hand, the agent cannot undo that |
 | expiry | 24 hours after my decision, used once; earlier if anything in rule 3 changes, if I revoke it, or if a posting closes (rule 4) |
 | the check at the moment of use | the boards are fetched again and every rule is checked before the yes is spent; any change cancels the whole decision and it comes back to me (Section 4, steps 1 to 11) |
-| while review is pending | at most 5 postings a sitting; the rest wait in rank order; more than 15 waiting pauses intake; waiting never becomes approval (rule 5, Section 6) |
+| while review is pending | at most 3 postings a sitting (1.3; it was 5 through live day 1); the rest wait in rank order; more than 15 waiting pauses intake; waiting never becomes approval (rule 5, Section 6) |
 
 **Cleared by:** me, for each decision. **Tested by:** my own test, written before I read the gate's code
 ([tests/test_aravind_gate.py](../tests/test_aravind_gate.py)); APPROVAL.md's 24 cases and the red-team cases; 67

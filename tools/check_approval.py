@@ -8,7 +8,7 @@ disagreement between the two. It only reads files; it never writes, fetches or c
 For each proposal folder (js5/approvals/<proposal id>/) it reports each check as PASS or FAIL with a short reason:
 
 1. proposal: proposal.json's keys, format and id (`p-` and `created_at`, equal to the folder's name), the fingerprint
-   recomputed from `bound`, each posting's own hash and its nine keys, at most 5 postings (rule 5), the six fields
+   recomputed from `bound`, each posting's own hash and its nine keys, at most 3 postings for a proposal created from 2026-12-09T12:00:00Z (rule 5, 1.3), 5 before, the six fields
    present and not empty, the fixed action, effects, rollback and queue folder, and the scope (exactly the postings'
    boards, in lower case, each with its run in `answers_from`);
 2. decision: decision.json is a valid record (Section 3, and Section 4 steps 1 to 6): exact keys, approver and
@@ -81,7 +81,9 @@ ROLLBACK = ("partial. A later queue version replaces this one, and the file can 
 QUEUE_FOLDER = "js5/queue"
 APPROVER = "aravind"
 OUTCOMES = ("approve", "refuse", "defer", "escalate")
-MAX_POSTINGS = 5
+MAX_POSTINGS = 3  # rule 5, version 1.3: a proposal created at or after MAX_POSTINGS_FROM
+MAX_POSTINGS_BEFORE = 5  # rule 5, versions 1.0 to 1.2: a proposal created before MAX_POSTINGS_FROM
+MAX_POSTINGS_FROM = "2026-12-09T12:00:00Z"
 SIX_FIELDS = ("action", "target", "reason", "effects", "evidence", "rollback")
 PROPOSAL_KEYS = ("format", "proposal_id", "created_at", "bound", "display", "fingerprint", "posting_hashes")
 POSTING_KEYS = ("system", "board", "id", "url", "title", "locations", "employment_type", "description",
@@ -675,6 +677,15 @@ def _scope_problems(scope) -> tuple:
     return problems, boards
 
 
+def max_postings(created) -> int:
+    """Rule 5's limit for a proposal created at this time: 5 before MAX_POSTINGS_FROM, 3 from then on (1.3). A
+    missing or unreadable time gets the smaller limit."""
+    start = parse_time(MAX_POSTINGS_FROM)
+    if created is None:
+        return MAX_POSTINGS
+    return MAX_POSTINGS_BEFORE if created < start else MAX_POSTINGS
+
+
 def proposal_problems(proposal, folder_name: str):
     """Check 1. Returns (problems, facts); facts holds the recomputed fingerprint and the postings by key."""
     facts = {"fingerprint": None, "postings": {}, "order": [], "boards": [], "count": 0, "created_at": None}
@@ -710,8 +721,10 @@ def proposal_problems(proposal, folder_name: str):
     if not isinstance(postings, list) or not postings:
         problems.append("bound's target has no postings")
         postings = postings if isinstance(postings, list) else []
-    if len(postings) > MAX_POSTINGS:
-        problems.append(f"{len(postings)} postings; a proposal holds at most {MAX_POSTINGS} (rule 5)")
+    limit = max_postings(facts.get("created_at"))
+    facts["limit"] = limit
+    if len(postings) > limit:
+        problems.append(f"{len(postings)} postings; a proposal created then holds at most {limit} (rule 5)")
     evidence = bound.get("evidence")
     if isinstance(evidence, dict):
         if not is_text(evidence.get("filter_version")):
@@ -1398,7 +1411,7 @@ def check_folder(run: Run, folder: Path) -> dict:
     p_problems, pfacts = proposal_problems(proposal, folder.name)
     results.append(from_problems(1, "proposal", p_problems,
                                  f"format {PROPOSAL_FORMAT}; fingerprint {short(pfacts['fingerprint'])} recomputed "
-                                 f"from bound; {pfacts['count']} posting(s), at most {MAX_POSTINGS}, each with its "
+                                 f"from bound; {pfacts['count']} posting(s), at most {pfacts.get('limit', MAX_POSTINGS)}, each with its "
                                  "own hash and nine keys; the six fields, fixed texts and scope as Section 2 says"))
     if not isinstance(proposal, dict):
         return report

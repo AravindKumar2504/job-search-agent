@@ -101,7 +101,7 @@ def _propose(args, ask, clock, out) -> int:
         return 0
     shown = gate.gate_files().shown
     out(f"proposal {proposal['proposal_id']}: {len(proposal['bound']['target']['postings'])} postings "
-        f"(at most {gate.BUDGET} per sitting, rule 5)")
+        f"(at most {proposal['display'].get('budget', gate.BUDGET)} per sitting, rule 5)")
     out(f"fingerprint {proposal['fingerprint']}")
     titles = {gate.posting_key(p): p["title"] for p in proposal["bound"]["target"]["postings"]}
     for item in proposal["display"]["postings"]:
