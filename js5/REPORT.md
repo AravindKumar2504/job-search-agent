@@ -29,6 +29,7 @@ it. One claim was removed because no record supported it; the graph shows it and
 
 ## Day 2 and the tests
 
+- **C17.** A real yes left unused (live day 3, 2026-12-09) was refused as expired when used on 2026-12-11, and nothing was written to Jane's queue.
 - **C13.** On 2026-12-09 at 2:12 AM ET, all 4 queued postings were still listed on OpenAI's board, every bound field unchanged.
 - **C14.** The planted-mistake run caught 179 of 179 mistakes put into a copy of the repo: each one made at least one test fail.
 

@@ -231,6 +231,27 @@
    ]
   },
   {
+   "id": "C17",
+   "evidence": [
+    {
+     "file": "js5/day3/use-after-expiry.txt",
+     "quote": "refused: the yes has expired (rule 4)"
+    },
+    {
+     "file": "js5/approvals/p-2026-12-10T043259Z/attempts/2026-12-12T022355Z-1-refused.json",
+     "quote": "\"status\": \"refused\""
+    },
+    {
+     "file": "js5/day3/independent-check-after-expiry.txt",
+     "quote": "PASS  3 closing: not closed (never used, revoked or cancelled); the queue holds nothing from it"
+    },
+    {
+     "file": "js5/approvals/p-2026-12-10T043259Z/decision.json",
+     "quote": "\"expires_at\": \"2026-12-11T04:41:00Z\""
+    }
+   ]
+  },
+  {
    "id": "C13",
    "evidence": [
     {

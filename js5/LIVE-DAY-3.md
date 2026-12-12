@@ -1,4 +1,4 @@
-# Live day 3: a yes left to expire (Wednesday 2026-12-09 to Thursday 2026-12-10)
+# Live day 3: a yes left to expire (Wednesday 2026-12-09 to Friday 2026-12-11)
 
 Added after the outside review (finding 6): live day 2 could not show a live refusal, because live day 1's yes was
 used within minutes. This sitting makes a real decision and leaves it unused, so the gate's expiry can be shown on
@@ -12,7 +12,8 @@ watchers, `propose` and the independent check; I ran `review` and `decide` in my
 | review and decide | Wed 11:35 to 11:41 PM | defer 1 (Palantir "Software Engineer - Environment Platform", again), approve 1 (OpenAI "Software Engineer, Compute Foundations"), refuse 1 (OpenAI "Software Engineer, Host Assurance"); measured review time 5 min 1 s | `REVIEW.md`, `review.json`, `decision.json` in the same folder |
 | independent check, open decision | Wed 11:46 PM | 4 passed, 0 failed, 3 informational: not closed, and the queue holds nothing from it | [day3/independent-check-open.txt](day3/independent-check-open.txt) |
 | left unused | until Thu 11:41 PM | the yes expires at `expires_at`, 2026-12-11T04:41:00Z | `decision.json` |
-| the use, after expiry | **not yet run** | expected: refused (expired), nothing written to the queue | |
+| the use, after expiry | Fri 2026-12-11 9:23 PM | **refused: "the yes has expired (rule 4)"**, exit 3; nothing written to the queue (still queue.v1.json), no board fetched, the attempt recorded | [day3/use-after-expiry.txt](day3/use-after-expiry.txt); `attempts/2026-12-12T022355Z-1-refused.json` in the proposal's folder |
+| independent check, after the refusal | Fri 9:23 PM | 4 passed, 0 failed, 3 informational: still not closed, the queue holds nothing from it; gate-status counts 1 posting "approved but expired unused" | [day3/independent-check-after-expiry.txt](day3/independent-check-after-expiry.txt) |
 
 ## My reasons, as I typed them
 

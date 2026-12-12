@@ -17,11 +17,12 @@ Written by `python3 tools/claim_graph.py` from [REPORT.md](REPORT.md) and the ha
 | C16 | The 60% follows partly from how the set was drawn: 13 of the 20 cards came from kinds meant to be skipped, and the 2 dead cards count as skips by their kind, not by the filter. Of the 8 cards the agent kept, I labeled 3 skip. | **supported** | js5/eval/2026-12-07T044944Z/RESULTS.md holds the quote<br>js5/eval/2026-12-07T044944Z/RESULTS.md holds the quote<br>js5/eval/2026-12-07T044944Z/RESULTS.md holds the quote<br>js5/eval/2026-12-07T044944Z/RESULTS.md holds the quote<br>js5/eval/2026-12-07T044944Z/RESULTS.md holds the quote<br>tools/score_eval.py holds the quote<br>js5/eval/2026-12-07T044944Z/RESULTS.md holds the quote<br>js5/eval/2026-12-07T044944Z/RESULTS.md holds the quote |
 | C11 | My prediction, locked before the run, held: the gate still reported the decision used while the independent checker failed the queue check and named the posting I had deferred. | **supported** | js5/CONTROLLED-FAILURE.md holds the quote<br>js5/CONTROLLED-FAILURE.md holds the quote<br>js5/CONTROLLED-FAILURE.md holds the quote |
 | C12 | After the queue file was restored, the checker passed again, and my reviewed recovery became APPROVAL.md 1.2. | **supported** | js5/CONTROLLED-FAILURE.md holds the quote<br>APPROVAL.md holds the quote |
+| C17 | A real yes left unused (live day 3, 2026-12-09) was refused as expired when used on 2026-12-11, and nothing was written to Jane's queue. | **supported** | js5/day3/use-after-expiry.txt holds the quote<br>js5/approvals/p-2026-12-10T043259Z/attempts/2026-12-12T022355Z-1-refused.json holds the quote<br>js5/day3/independent-check-after-expiry.txt holds the quote<br>js5/approvals/p-2026-12-10T043259Z/decision.json holds the quote |
 | C13 | On 2026-12-09 at 2:12 AM ET, all 4 queued postings were still listed on OpenAI's board, every bound field unchanged. | **supported** | recomputed: all 4 postings in js5/queue/queue.v1.json are in runs/2026-12-09T071253.367729Z-W1's saved answer, every bound field unchanged |
 | C14 | The planted-mistake run caught 179 of 179 mistakes put into a copy of the repo: each one made at least one test fail. | **supported** | js5/MUTANTS-2026-12-08.md holds the quote |
 | C15 | REGISTER.md names one case where the right output is to stop and ask a person: a posting with export-control restrictions, escalated to the employer's recruiting team, never approved by me alone. | **supported** | REGISTER.md holds the quote<br>REGISTER.md holds the quote<br>APPROVAL.md holds the quote |
 
-**16 of 16 claims supported; 0 unsupported; 0 broken.**
+**17 of 17 claims supported; 0 unsupported; 0 broken.**
 
 ## The claim removed
 

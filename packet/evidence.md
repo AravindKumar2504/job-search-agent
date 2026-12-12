@@ -62,7 +62,7 @@ another day will see other postings.
 | [brief.md](brief.md) success condition | Met? | Evidence |
 |---|---|---|
 | 1. live day 1: a proposal of at most 5, my decision with time measured, the queue holds exactly what I approved, the independent checker passes | yes | LIVE-DAY-1.md; `js5/approvals/p-2026-12-08T215854Z/independent-check.txt` (6 passed, 0 failed) |
-| 2. live day 2: the gate checks again and refuses anything changed, gone or expired | partly | day 2 ran, and nothing I approved had changed; there was no open yes left to refuse, so refusal is shown by tests (G3 to G5, G10, my own test), not live. LIVE-DAY-2.md says so |
+| 2. live day 2: the gate checks again and refuses anything changed, gone or expired | partly, then yes for expiry | day 2 ran, and nothing I approved had changed; there was no open yes left to refuse (LIVE-DAY-2.md). Added after the outside review: a live day 3 decision left unused was refused as expired on 2026-12-11, nothing written ([js5/LIVE-DAY-3.md](../js5/LIVE-DAY-3.md)). A change or a gone posting is still shown only by tests (G3 to G5, my own test) |
 | 3. the controlled failure, triggered, with what caught it | yes | CONTROLLED-FAILURE.md |
 | 4. the evaluation's skip rate with counts, and my tricks | yes | RESULTS.md and AFTER-REVEAL.md |
 | unacceptable: a posting in the queue I did not approve, unseen | did not happen | the checker passes on the real queue; the one unapproved posting, planted in a copy, was caught |
