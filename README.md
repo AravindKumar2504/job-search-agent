@@ -35,8 +35,8 @@ The course folder holds a snapshot of one commit, so the hashes do not resolve t
 | The claim-to-evidence graph, with one orphan claim removed | [js5/REPORT.md](js5/REPORT.md), [js5/CLAIM-GRAPH.md](js5/CLAIM-GRAPH.md) (`tools/claim_graph.py`) |
 | The ten-document packet | [packet/](packet/): [brief](packet/brief.md), [data-boundary](packet/data-boundary.md), [action-surface map](packet/action-surface-map.md), [plan](packet/plan.md), [gates](packet/gates.md), [pre-mortem](packet/pre-mortem.md), [evidence](packet/evidence.md), [artifact](packet/artifact.md), [audit-note](packet/audit-note.md), [transfer-reflection](packet/transfer-reflection.md); every inside link checked by `tools/check_links.py` |
 | The audit note and the Gap Account | [packet/audit-note.md](packet/audit-note.md); the review itself, word for word, in [js5/review/2026-12-09T075807Z/](js5/review/2026-12-09T075807Z/README.md) |
-| The decision and the transfer reflection | [packet/transfer-reflection.md](packet/transfer-reflection.md) (**waiting for me**) |
-| The sign-off | **waiting for me** |
+| The decision and the transfer reflection | [packet/transfer-reflection.md](packet/transfer-reflection.md): **narrow** |
+| The sign-off | [js5/SIGNOFF.md](js5/SIGNOFF.md): signed |
 | Sources and my log | [SOURCES.md](SOURCES.md), [FRICTIONAL.md](FRICTIONAL.md) |
 
 ## Language and toolchain

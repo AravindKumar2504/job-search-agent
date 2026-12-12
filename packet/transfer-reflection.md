@@ -1,12 +1,19 @@
 # Transfer reflection: what I will hand over, what I will keep doing myself, and my decision
 
-Written 2026-12-09 (JS5). The answers below are mine and are **waiting for me**: Claude Code laid out the evidence
-each one can point to, from the records, and wrote no answer for me. I read and approved this
-layout on 2026-12-09 ("Yes, commit").
+Written 2026-12-09 (JS5); my answers added 2026-12-11. Claude Code laid out the evidence each answer can point to,
+from the records, and offered the choices; the choices are mine, picked on 2026-12-11, and Claude Code wrote them out
+in sentences from the record.
 
 ## My decision: ship, narrow, defer or stop
 
-**Waiting for me**, with my reasons. What the record says, for each way it could go:
+**Narrow.** I will use this agent for my own search only as a board watcher and a shortlist behind the gate: at most
+3 postings a sitting, each read in full by me before any yes, and never a keep from the filter taken on trust.
+Clearance, export-control and other eligibility questions go to the employer or Northeastern's Office of Global
+Services, not to the agent. Not ship, because the filter disagreed with my labels on 5 of 20 cards and Trick B fooled
+it; not stop, because the gate held on all three live days: exactly what I approved reached the queue, a deferred
+posting stayed out, and an unused yes expired and was refused (live day 3).
+
+The record behind it:
 
 - **What held:** live day 1 put exactly the four postings I approved into Jane's queue, as I reviewed them, and the
   independent checker passed ([evidence.md](evidence.md), success condition 1). Every hole the red-team attack found
@@ -23,16 +30,19 @@ layout on 2026-12-09 ("Yes, commit").
 
 ## One task I will hand to an agent more readily after this work
 
-**Waiting for me.** Candidates the record supports: watching the boards and saving their answers (two live days,
-every request to the three allowed hosts); checking records against a written rule (the independent checker found
-the one queue edit the gate missed).
+**Watching the boards and saving their answers.** Over three live days the watchers fetched and saved every answer,
+sent requests only to the three allowed hosts, reported the made-up board's 404 as incomplete every time, and wrote
+nothing into Jane's queue without my yes ([js5/LIVE-DAY-1.md](../js5/LIVE-DAY-1.md),
+[js5/LIVE-DAY-2.md](../js5/LIVE-DAY-2.md), [js5/LIVE-DAY-3.md](../js5/LIVE-DAY-3.md)).
 
 ## One task I will keep practicing myself
 
-**Waiting for me.** Candidates the record supports: reading a posting in full before deciding (my measured review
-time and the "Not checked" line on reading); writing tricks that test the filter (Trick B fooled it; Trick A, once given a real posting's address).
+**Reading each full posting and judging fit and eligibility.** The filter got cards 08, 12, 15 and 19 wrong, and I
+deferred Palantir's "Software Engineer - Environment Platform" twice, because its leadership and mentoring
+requirement is not confirmed in Jane's profile (live days 1 and 3), a judgment the filter does not make. My review time (3 min 58 s for 4,920 words, with AI
+assistance) is why rule 5 is now 3 postings a sitting and why I read each one myself (APPROVAL.md 1.3).
 
 ## One decision that stays mine
 
-**Waiting for me.** Candidates the record supports: whether a posting goes into Jane's queue (APPROVAL.md rule 2:
-only I approve); what to do after a failure (my recovery choice on 2026-12-09).
+**Whether a posting goes into the queue.** Only I approve (APPROVAL.md rule 2); a yes is bound to the exact postings,
+lasts 24 hours and is checked again at use.

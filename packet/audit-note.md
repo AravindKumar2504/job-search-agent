@@ -149,4 +149,6 @@ the limitations I choose to accept.
 
 ## 8. Sign-off
 
-**Waiting for me.**
+Signed by me on 2026-12-11, in the brief's template, with its Checked, How, Cleared by, Not checked and Not
+claiming lines: [js5/SIGNOFF.md](../js5/SIGNOFF.md). Its "Not checked" lines are this note's Gap Account and
+section 5.
