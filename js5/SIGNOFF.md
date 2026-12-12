@@ -57,7 +57,7 @@ Signed or withheld: Signed, Aravind Sundaravadivelu, 2026-12-11
 Corrected 2026-12-12: the How line on my own test said "By a test I wrote before reading Claude's
 code". I had opened job_agent/approval.py before I wrote my part, so it now says so.
 
-Signed again: (waiting for my signature)
+Signed again, Aravind Sundaravadivelu, 2026-12-12
 ```
 
 Records: [APPROVAL.md](../APPROVAL.md), [REGISTER.md](../REGISTER.md), [LIVE-DAY-1.md](LIVE-DAY-1.md),
