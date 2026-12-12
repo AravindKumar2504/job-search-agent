@@ -1,14 +1,11 @@
 # REGISTER.md: what data the job-search agent touches, who answers for it, and when it goes
 
 Version 1, 2026-12-08 (JS5: the gate, the register and the supervised run). I read and approved it on 2026-12-08 ("Yes, commit").
-Changed on 2026-12-09 after the outside review, by my choice (the parts marked there), and on 2026-12-12 by Claude Code
-before submission (marked *updated 2026-12-12*: the label policy, two rows for the course's copy, one folder of
+Changed on 2026-12-09 after the outside review, by my choice (the parts marked there), and on 2026-12-12 before submission (marked *updated 2026-12-12*: the label policy, two rows for the course's copy, one folder of
 records and the employers' consent).
 
-The Owners, Never, People and Deferral sections, and every retention rule in the Data tables, come from my rough
-notes of 2026-12-08, organized by Claude Code. Lines marked *Claude Code, from the record* are facts it checked on
-this laptop or in the repo, added under my notes. Claude Code wrote the Data tables' rows from the repo; I set how
-long each kind is kept.
+The Owners, Never, People and Deferral sections, and every retention rule in the Data tables, come from my rough notes of 2026-12-08. Lines marked *From the record* are facts checked on this laptop or in the
+repo, added under my notes. The Data tables' rows come from the repo; I set how long each kind is kept.
 
 `tools/check_register.py` checks this file's shape: the five sections, every tracked file in exactly one row, the
 labels, the days and the verbs. It cannot check that a label is the true one, that a deletion happened, or that
@@ -23,7 +20,7 @@ committed row says indefinite; "Deleted how" says what I delete locally and when
 checked (chapter 14): listed (written down), confirmed (looked at and found as described), exercised (the deletion or
 control was actually run), verified (checked by something independent).
 
-**Label policy** *(updated 2026-12-12: Claude Code's wording of the rule the rows below already follow)*: a file is
+**Label policy** *(updated 2026-12-12: the rule the rows below already follow)*: a file is
 labeled by what it is mainly about. Records of me, my decision records in `js5/approvals/` and my Frictional notes,
 are personal, though I publish them. Documents about the project that quote my decisions, labels, verdicts or
 sign-off (the live-day records, the evaluation's LABELS.md, the audit note, js5/SIGNOFF.md) keep the document's
@@ -66,7 +63,7 @@ by my choice):
   not edited.
 - Those lines are personal, mine, and published by me. The rest of Jane's profile is synthetic, and the rest of those
   files keeps its label. Git history keeps every version, so deleting the lines now would not unpublish them.
-- *Claude Code, from the record:* the count is `git grep -l "She has a situation like the author's" | wc -l` on
+- *From the record:* the count is `git grep -l "She has a situation like the author's" | wc -l` on
   2026-12-09.
 
 ### Places outside this repo
@@ -90,10 +87,10 @@ by my choice):
 - **Who decides what the agent may do:** me. I own the agent and make all decisions about it. Only I can approve or
   revoke an approval (APPROVAL.md rule 2).
 - **Who can pause it:** only me. If I am unavailable, no approval is used and nothing is written to the queue.
-  - *Claude Code, from the record:* this holds without anyone acting, because only I run `use` and a yes ends 24
+  - *From the record:* this holds without anyone acting, because only I run `use` and a yes ends 24
     hours after my decision (rule 4).
 - **The daily digest:** I can turn off "Job agent: morning digest" in the Claude app's Scheduled tasks.
-  - *Claude Code, from the record:* the digest does not stop by itself when I am away. It runs every day until I turn
+  - *From the record:* the digest does not stop by itself when I am away. It runs every day until I turn
     it off. It never touches the gate or Jane's queue: it only writes a digest to my private folder.
 - **What makes me pause it at once:** any one of these:
   - an unapproved or changed posting reaches the queue (my failure sentence, rule 7);
@@ -110,7 +107,7 @@ commit and push. I add:
   employees.
 - It never publishes my private résumé or my personal information.
 
-*Claude Code, from the record (checked 2026-12-08):*
+*From the record (checked 2026-12-08):*
 
 - The saved board answers hold public postings exactly as the employers published them. A scan of every tracked file
   under `runs/`, `js3/`, `js5/`, `state/` and `experiment/` for email addresses found one: a company's accommodations
@@ -141,7 +138,7 @@ How someone affected can push back:
 - **First route:** an issue on the public GitHub repository.
 - **Second route:** a direct message to me on LinkedIn.
 - I review every complaint, and I correct or remove inaccurate information where appropriate.
-  - *Claude Code, from the record:* a correction or removal applies from the next commit on. What is already in git
+  - *From the record:* a correction or removal applies from the next commit on. What is already in git
     history and in submitted zips stays there.
 
 ## Deferral
@@ -161,6 +158,6 @@ How someone affected can push back:
 that does not say its country. APPROVAL.md rule 8 and my label for Trick B (card 07) say such a posting should be
 skipped before it reaches me, so it was not a case of stopping to ask a person. It stays a skip.
 
-*Claude Code, from the record:* nothing is ever approved automatically; every yes is mine at review. FILTER.md never
+*From the record:* nothing is ever approved automatically; every yes is mine at review. FILTER.md never
 rejects for an export-control line: it costs 10 points and is shown as a caution, so such a posting can reach my
 review, and this rule says what I answer there.

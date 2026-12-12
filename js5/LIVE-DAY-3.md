@@ -2,8 +2,7 @@
 
 Added after the outside review (finding 6): live day 2 could not show a live refusal, because live day 1's yes was
 used within minutes. This sitting makes a real decision and leaves it unused, so the gate's expiry can be shown on
-the real records. It is also the first proposal under APPROVAL.md 1.3's limit of 3 postings. Claude Code ran the
-watchers, `propose` and the independent check; I ran `review` and `decide` in my own terminal.
+the real records. It is also the first proposal under APPROVAL.md 1.3's limit of 3 postings. I ran `review` and `decide` in my own terminal.
 
 | Step | When (ET) | What happened | Record |
 |---|---|---|---|

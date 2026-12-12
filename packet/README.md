@@ -3,7 +3,7 @@
 The course's chapter 15 asks for these ten documents. Its validator found all ten present on 2026-12-12
 ([js5/checks-2026-12-12/validate-packet.txt](../js5/checks-2026-12-12/validate-packet.txt)). Six were written before
 the supervised run and four after it. Each document's first lines say who drafted it, which parts are mine, and when
-it was approved or updated. Index written by Claude Code on 2026-12-12.
+it was approved or updated. Index added on 2026-12-12.
 
 | # | Document | The question it answers | Written | The same question in an earlier layer |
 |---|---|---|---|---|

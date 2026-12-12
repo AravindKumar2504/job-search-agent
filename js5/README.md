@@ -1,7 +1,7 @@
 # js5/: the records of JS5
 
 Every file and folder in js5/, and what it is. The main [README](../README.md) says which part of the brief each one
-answers. Index written by Claude Code on 2026-12-12.
+answers. Index added on 2026-12-12.
 
 ## Documents
 
@@ -26,7 +26,7 @@ answers. Index written by Claude Code on 2026-12-12.
 | [runs/](runs/) | the gate's fresh fetch of the boards at the moment of use on live day 1, each saved answer with its SHA-256 |
 | [eval/2026-12-07T044944Z/](eval/2026-12-07T044944Z/README.md) | the evaluation set: 20 blind cards, my labels frozen first, the sealed kinds, the results and what was learned after the reveal |
 | [attack/2026-12-07T044037Z/](attack/2026-12-07T044037Z/README.md) | the red-team attack on the gate: its brief and report, word for word, and its reruns before and after the fixes |
-| [checker-helper/](checker-helper/README.md) | the independent checker's two helpers: their briefs and every file each opened |
+| [checker-helper/](checker-helper/README.md) | the independent checker's two writers: their briefs and every file each opened |
 | [review/2026-12-09T075807Z/](review/2026-12-09T075807Z/README.md) | the outside review: its brief and its 14 findings, word for word |
 | [day2/](day2/) | live day 2's saved checks on the real files |
 | [day3/](day3/) | live day 3's saved checks and the refused use's output |

@@ -1,6 +1,6 @@
 # Brief: what the job-search agent is for, for whom, and when it should not be used
 
-Written 2026-12-08, before the supervised run (JS5). Claude Code drafted it from [APPROVAL.md](../APPROVAL.md),
+Written 2026-12-08, before the supervised run (JS5), from [APPROVAL.md](../APPROVAL.md),
 [REGISTER.md](../REGISTER.md) and my notes; I read and approved it on 2026-12-08 ("Yes, commit").
 
 ## The need

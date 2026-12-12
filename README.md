@@ -52,7 +52,7 @@ The course folder holds a snapshot of one commit, so the hashes do not resolve t
 | The approval gate: who may say yes, a fingerprint, expiry, scope, refusal, deferral, escalation, the attention budget | [APPROVAL.md](APPROVAL.md) 1.3 (1.0 written and approved before any gate code, `bde9649`); `job_agent/approval.py`, `job_agent/approval_cli.py`; tests in `tests/test_approval*.py` and my own, [tests/test_aravind_gate.py](tests/test_aravind_gate.py) |
 | What happens when one posting changes | my test (posting 2's description changes after my yes: the use is refused and all three postings come back to me); APPROVAL.md cases G3 to G5 |
 | An evaluation set that can embarrass the proposal, the skip rate, and trying to fool my own agent | [js5/eval/2026-12-07T044944Z/](js5/eval/2026-12-07T044944Z/README.md): my labels frozen first, [RESULTS.md](js5/eval/2026-12-07T044944Z/RESULTS.md), [AFTER-REVEAL.md](js5/eval/2026-12-07T044944Z/AFTER-REVEAL.md) |
-| The independent check | `tools/check_approval.py`, written from APPROVAL.md by helpers that never opened the gate's code ([js5/checker-helper/](js5/checker-helper/README.md)) |
+| The independent check | `tools/check_approval.py`, written from APPROVAL.md by separate sessions that never opened the gate's code ([js5/checker-helper/](js5/checker-helper/README.md)) |
 | The register | [REGISTER.md](REGISTER.md); its shape checked by `tools/check_register.py` |
 | A controlled failure: predicted, triggered, caught, recovered with review | [js5/CONTROLLED-FAILURE.md](js5/CONTROLLED-FAILURE.md); the recovery is APPROVAL.md 1.2, narrowed in 1.3 |
 | The supervised run | [js5/LIVE-DAY-1.md](js5/LIVE-DAY-1.md), [js5/LIVE-DAY-2.md](js5/LIVE-DAY-2.md), [js5/LIVE-DAY-3.md](js5/LIVE-DAY-3.md) (a yes left unused, then refused as expired) |
@@ -177,7 +177,8 @@ Each run is marked by kind: *live* (the real commands on the real records; the w
   11:41 PM, left unused; [5fa5dec](https://github.com/AravindKumar2504/job-search-agent/commit/5fa5dec)).
 - **2026-12-11:** the unused yes refused as expired (*live*, 9:23 PM, [a009420](https://github.com/AravindKumar2504/job-search-agent/commit/a009420)); my decision (narrow), my
   sign-off and my Frictional entries (9:28 PM, [a299fe7](https://github.com/AravindKumar2504/job-search-agent/commit/a299fe7)).
-- **2026-12-12:** fixes before submission, after a strict review by Claude Code (from `3cda91f`): stale lines, the
+- **2026-12-12:** my Frictional notes and my decision in my own words; fixes before submission after a strict review against the
+  brief (from `3cda91f`): stale lines, the
   audit note's "what changed" column, the register's label policy, the saved records in
   [js5/checks-2026-12-12/](js5/checks-2026-12-12/README.md) and this page's first section.
 

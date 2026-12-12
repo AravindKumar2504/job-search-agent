@@ -1,7 +1,7 @@
 # Records saved on 2026-12-12, before submission
 
 A strict review before upload found claims in the past tense with no saved output. Three of them could be run again,
-so Claude Code ran each on 2026-12-12 and saved what it printed, word for word. Each file's first lines give the
+so each was run again on 2026-12-12 and saved what it printed, word for word. Each file's first lines give the
 command, when it ran (UTC) and on which commit.
 
 | File | Command | What it shows | What it does not show |

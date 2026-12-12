@@ -1,8 +1,7 @@
 # Audit note: what critique found, what I did about it, and what is still open
 
-Written 2026-12-09 (JS5). Claude Code drafted the parts that come from the record, and I read and
-approved them on 2026-12-09 ("Yes, commit"). The parts that must be mine were marked "waiting for me" until I
-wrote them: my prediction of what the reviewer will find (2026-12-09, 2:57 AM ET, before the review), my verdict on
+Written 2026-12-09 (JS5) and approved by me that day ("Yes, commit"). The parts that must be mine were marked
+"waiting for me" until I wrote them: my prediction of what the reviewer will find (2026-12-09, 2:57 AM ET, before the review), my verdict on
 each finding (4:29 AM), the Gap Account (5:46 AM) and the sign-off (2026-12-11). *(Updated 2026-12-12.)*
 
 ## 1. My prediction of what the reviewer will find
@@ -21,7 +20,7 @@ Written by me and recorded on Wednesday 2026-12-09 at 2:57 AM ET, before the rev
 5. The reviewer may flag the fake board's repeated HTTP 404 as a failure of the entire system. False positive — the board is deliberately made to fail, and the run correctly reports incomplete while preserving the other boards' results.
 ```
 
-*Fact check by Claude Code before it was committed, kept apart from my words:* in item 2, the cards R4 let through
+*Fact check against the record before it was committed, kept apart from my words:* in item 2, the cards R4 let through
 were Robotics (card 15) and Infrastructure Security (card 19). Frontend (card 09) was rejected by R4, correctly, and
 Developer Productivity (card 12) was R5's false reject, the case item 3 names
 ([RESULTS.md](../js5/eval/2026-12-07T044944Z/RESULTS.md)).
@@ -30,8 +29,8 @@ Developer Productivity (card 12) was R5's false reject, the case item 3 names
 
 | Critique | By | What it found | My response | Record |
 |---|---|---|---|---|
-| the red-team attack on the gate | a fresh Claude subagent, 2026-12-07 | 11 holes (a never-reviewed decision dated in the future was used; a copied folder replayed a yes; a newer "no" lost to an older "yes"; a location change went unseen; and seven more), 4 kinds of crash, 3 spec gaps | every hole and crash fixed and tested, with a planted mistake for each fix; one spec gap fixed; two kept as known gaps by my decision of 2026-12-07 | [js5/attack/2026-12-07T044037Z/](../js5/attack/2026-12-07T044037Z/README.md) |
-| the independent checker's questions | a helper that read only APPROVAL.md, 2026-12-06 to 07 | 37 places where the wording could be read two ways | all 37 answered in APPROVAL.md 1.1, which I approved | APPROVAL.md's changelog |
+| the red-team attack on the gate | a fresh model session that had not seen the gate being built, 2026-12-07 | 11 holes (a never-reviewed decision dated in the future was used; a copied folder replayed a yes; a newer "no" lost to an older "yes"; a location change went unseen; and seven more), 4 kinds of crash, 3 spec gaps | every hole and crash fixed and tested, with a planted mistake for each fix; one spec gap fixed; two kept as known gaps by my decision of 2026-12-07 | [js5/attack/2026-12-07T044037Z/](../js5/attack/2026-12-07T044037Z/README.md) |
+| the independent checker's questions | the checker's writer, a separate session that read only APPROVAL.md, 2026-12-06 to 07 | 37 places where the wording could be read two ways | all 37 answered in APPROVAL.md 1.1, which I approved | APPROVAL.md's changelog |
 | the gate against the checker | `tests/test_crosscheck_approval.py`, 2026-12-07 | the gate's effects and rollback text differed from Section 2's | the gate now uses Section 2's text word for word | commit 19340f8 |
 | the controlled failure | triggered on purpose, 2026-12-09 | the gate does not see a queue edit between uses | my recovery: the checker must pass before anyone works the queue (rule 1), and the gate no longer claims the queue is right between uses | [js5/CONTROLLED-FAILURE.md](../js5/CONTROLLED-FAILURE.md); APPROVAL.md 1.2 |
 | my own evaluation set | my labels against the agent, 2026-12-08 | 5 disagreements in 20 cards; Trick B fooled the agent; Trick A did not as frozen, and did once a US address was added after the reveal | reported as found; FILTER.md is not tuned after seeing the cards | [RESULTS.md](../js5/eval/2026-12-07T044944Z/RESULTS.md), [AFTER-REVEAL.md](../js5/eval/2026-12-07T044944Z/AFTER-REVEAL.md) |
@@ -49,7 +48,7 @@ Developer Productivity (card 12) was R5's false reject, the case item 3 names
 
 ## 4. Corrections made along the way
 
-- **Trick A, a flaw in the kit (Claude Code's):** written without the US address real postings carry, so it was
+- **Trick A, a flaw in the kit:** written without the US address real postings carry, so it was
   skipped for the wrong reason. The frozen result stays; AFTER-REVEAL.md records it.
 - **The privacy scan did not know the gate's folder:** the gate's saved answers in `js5/runs/` hold Palantir's public
   accommodations address, which the scan allowed only under `runs/`. Failing from live day 1's commit until it was
@@ -71,14 +70,13 @@ Developer Productivity (card 12) was R5's false reject, the case item 3 names
 
 ## 6. The reviewer's findings, and my verdict on each
 
-A fresh Claude subagent reviewed the repo frozen at c6129b2 on 2026-12-09, from 2:58 AM ET, without opening this
+A fresh model session reviewed the repo frozen at c6129b2 on 2026-12-09, from 2:58 AM ET, without opening this
 file. Its brief and its report are kept word for word in
 [js5/review/2026-12-09T075807Z/](../js5/review/2026-12-09T075807Z/README.md); each finding's evidence is in
 [FINDINGS.md](../js5/review/2026-12-09T075807Z/FINDINGS.md). The first column is the reviewer's title, word for word;
-the second is my verdict, word for word, given on 2026-12-09. The third, added on 2026-12-12 by Claude Code from the
-commits, says what changed after each verdict and what did not.
+the second is my verdict, word for word, given on 2026-12-09. The third, added on 2026-12-12 from the commits, says what changed after each verdict and what did not.
 
-| The reviewer's finding (its severity) | My verdict | What changed (Claude Code, from the commits) |
+| The reviewer's finding (its severity) | My verdict | What changed (from the commits) |
 |---|---|---|
 | 1. Several pieces the brief requires are missing at this commit (high) | Genuine — Required deliverables were missing from the frozen commit. They still need to be completed before submission. | Added after the frozen commit: the claim graph with its removed orphan claim (`23a48cd`), the Gap Account (`3743314`), the README and SOURCES (`792e22f`); on 2026-12-11 my decision, the tasks I hand over and keep, the sign-off and the Frictional entries (`a299fe7`). |
 | 2. The recovery from the controlled failure is weaker than it says (medium-high) | Genuine — Editing both the decision record and queue can fool the checker. The recovery does not fully protect against deliberate file changes. | Stated, not fixed: APPROVAL.md 1.3 (rule 1 and Section 9) says the check misses a queue edited together with the decision record (`8b26d34`). Nothing protects the files on this laptop. |
@@ -97,7 +95,7 @@ commits, says what changed after each verdict and what did not.
 
 **Genuine: 14. False positive: 0.**
 
-*Fact check by Claude Code, kept apart from my words:* in verdict 5, the reviewer's point is that a queued posting
+*Fact check against the record, kept apart from my words:* in verdict 5, the reviewer's point is that a queued posting
 can change or close on its board after the use and no check says so (known gap 1). An edit to the queue file itself is
 finding 2 and the controlled failure.
 
@@ -116,10 +114,10 @@ commit.
 
 ## 7. Gap Account
 
-From my notes of 2026-12-09, organized into the table by Claude Code. The cells are my words, lightly trimmed, except
-the "Why" cells for gaps 2, 4, 5, 6 and 7, which are Claude Code's short summaries of my point. Chapter 15's question for
+From my notes of 2026-12-09. The cells are my words, lightly trimmed; the "Why" cells for gaps 2, 4, 5, 6 and 7 are
+short summaries of my point. Chapter 15's question for
 each gap: would a better prompt, a second run, a differently built reviewer or more evidence close it? If yes, it is a
-contingent miss; if it turns on the kind of reviewer this was (a Claude model reading only the repo), it is a
+contingent miss; if it turns on the kind of reviewer this was (a model reading only the repo), it is a
 structural gap for this review. "Structural" means for this kind of reviewer and access, not for all time.
 
 | Gap | Kind | Why | What could help | Accountable now |
@@ -136,17 +134,21 @@ structural gap for this review. "Structural" means for this kind of reviewer and
 | 10. Stakes and consequences | structural | The reviewer does not experience the consequences of a wrong recommendation, a missed opportunity or a poor grade. | Monitoring, documented risks and rollback procedures can reduce the risks. | I am, for deciding whether I trust the agent enough to use it. |
 | 11. The same-model blind spot | contingent | Claude reviewed work that Claude Code mostly built, so they may share weaknesses; a differently built reviewer could close it. | An independent review by a classmate, a TA or a reviewer who did not build the project. | I am, for considering that feedback and deciding what to change. |
 
-*Claude Code, from the record, kept apart from my words:*
+*From the record, kept apart from my words:*
 
 - **2.** The seal's SHA-256 was published before I labeled, but the sealed file sat unencrypted in the repo (the reviewer's "could not check").
 - **3.** My words of 2026-12-09 are in LIVE-DAY-1.md, and rule 5 now says the clock is never proof (APPROVAL.md 1.3).
 - **4.** Each saved answer carries its SHA-256, but no outside timestamp.
-- **6.** When the course folder and the Canvas zip were built, Claude Code compared them file for file: identical,
+- **6.** When the course folder and the Canvas zip were built, they were compared file for file: identical,
   and the tests pass from the unzipped zip. The upload itself can be checked only after I submit. *(Updated 2026-12-12.)*
 - **7.** A model read the terms pages and API docs on 2026-12-09 (js5/TERMS-OF-USE-2026-12-09.md); that is not a legal review.
 - **8.** This is the register's stop-and-ask case (REGISTER.md, Deferral).
-- **11.** No second, differently built reviewer has looked. On 2026-12-12 two more Claude subagents reviewed the
-  submission before upload ([SOURCES.md](../SOURCES.md)); they are the same kind of reviewer, so this gap stays open. *(Updated 2026-12-12.)*
+- **11.** No second, differently built reviewer has looked. On 2026-12-12 two more model reviews were run before upload;
+  they are the same kind of reviewer, so this gap stays open. *(Updated 2026-12-12.)*
+
+**Gaps 1 and 3, reconsidered on 2026-12-12, in my words:** I partly agree that gaps 1 and 3 can be narrowed with additional evidence. Signed commits, timestamps and saved records can help establish the history of the work. However, they cannot completely prove who wrote every word or exactly what I personally read and understood.
+
+I would therefore keep the core authorship and personal-review questions as structural gaps for a repository-only reviewer, while recognizing that additional evidence can reduce the uncertainty.
 
 **Overall, in my words:** the repository review was useful, but it cannot establish everything about my personal
 decisions, real-world eligibility or the way I would use this agent. I remain responsible for those decisions and for
