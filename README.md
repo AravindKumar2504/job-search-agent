@@ -6,7 +6,7 @@ Assignment JS5.
 This is layer 5 of the job-search agent I started in JS1. Layer 4 planned, checked its own claims and remembered
 across days. Layer 5 puts a person between the shortlist and anything that acts on it: an **approval gate** where
 only I can say yes, bound to a fingerprint of the exact postings and checked again against a fresh fetch at the
-moment of use; a **register** of every file and place the project's data touches; and a **supervised run** over two
+moment of use; a **register** of every file and place the project's data touches; and a **supervised run** over three
 live days, with a failure triggered on purpose and an outside review of the result. The agent never applies, emails,
 messages or logs in. Its only output is "Jane's apply queue", a file nobody applies from.
 
@@ -31,7 +31,7 @@ The course folder holds a snapshot of one commit, so the hashes do not resolve t
 | The independent check | `tools/check_approval.py`, written from APPROVAL.md by helpers that never opened the gate's code ([js5/checker-helper/](js5/checker-helper/README.md)) |
 | The register | [REGISTER.md](REGISTER.md); its shape checked by `tools/check_register.py` |
 | A controlled failure: predicted, triggered, caught, recovered with review | [js5/CONTROLLED-FAILURE.md](js5/CONTROLLED-FAILURE.md); the recovery is APPROVAL.md 1.2, narrowed in 1.3 |
-| The supervised run | [js5/LIVE-DAY-1.md](js5/LIVE-DAY-1.md), [js5/LIVE-DAY-2.md](js5/LIVE-DAY-2.md) |
+| The supervised run | [js5/LIVE-DAY-1.md](js5/LIVE-DAY-1.md), [js5/LIVE-DAY-2.md](js5/LIVE-DAY-2.md), [js5/LIVE-DAY-3.md](js5/LIVE-DAY-3.md) (a yes left unused, then refused as expired) |
 | The claim-to-evidence graph, with one orphan claim removed | [js5/REPORT.md](js5/REPORT.md), [js5/CLAIM-GRAPH.md](js5/CLAIM-GRAPH.md) (`tools/claim_graph.py`) |
 | The ten-document packet | [packet/](packet/): [brief](packet/brief.md), [data-boundary](packet/data-boundary.md), [action-surface map](packet/action-surface-map.md), [plan](packet/plan.md), [gates](packet/gates.md), [pre-mortem](packet/pre-mortem.md), [evidence](packet/evidence.md), [artifact](packet/artifact.md), [audit-note](packet/audit-note.md), [transfer-reflection](packet/transfer-reflection.md); every inside link checked by `tools/check_links.py` |
 | The audit note and the Gap Account | [packet/audit-note.md](packet/audit-note.md); the review itself, word for word, in [js5/review/2026-12-09T075807Z/](js5/review/2026-12-09T075807Z/README.md) |
@@ -123,12 +123,18 @@ My own gate test.
 - **2026-12-09:** **live day 2** (2:12 AM) and the controlled failure (2:14 AM); APPROVAL.md 1.2, my recovery
   (2:19 AM); the last four packet documents (2:37 AM); my prediction of the review (2:57 AM); the outside review
   (2:58 to about 3:05 AM); the claim graph (3:04 AM); my verdicts on its 14 findings (4:29 AM commit); the fixes
-  (5:11 AM); APPROVAL.md 1.3 (5:23 AM); my Gap Account (5:46 AM commit).
+  (5:11 AM); APPROVAL.md 1.3 (5:23 AM); my Gap Account (5:46 AM commit); **live day 3** (11:32 PM: watchers, the
+  first proposal under 1.3; my decision 11:35 to 11:41 PM, left unused).
+- **2026-12-11:** the unused yes refused as expired (9:23 PM); my decision (narrow), my sign-off and my Frictional
+  entries (9:28 PM commit).
 
 ## Results
 
 - **The gate on live day 1:** 5 postings proposed; I approved 4 and deferred 1 in 3 min 58 s; at use a fresh fetch
   found all 5 unchanged and exactly the 4 were queued; the independent check passed 6 of 6.
+- **Live day 3:** 3 postings proposed under the new limit; I deferred 1, approved 1 and refused 1 in 5 min 1 s, then
+  left the yes unused. Its use on 2026-12-11 was refused as expired (exit 3): nothing was written and no board was
+  fetched. The independent check passed 4, failed 0, before and after.
 - **The evaluation:** the agent skipped 12 of 20 cards (60%); my labels skip 13. We agree on 15. 13 of the 20 cards
   were drawn from kinds meant to be skipped, so the 60% follows partly from the draw. Trick B fooled the agent; Trick
   A did not as frozen, and did once a real posting's address was added after the reveal. Over live day 1's saved
