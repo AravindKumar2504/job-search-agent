@@ -1,21 +1,25 @@
 # Evidence: what was run, what was observed, and what kind of evidence each is
 
 Written 2026-12-09, after the supervised run (JS5). Claude Code drafted it from the records, and I read and approved it on 2026-12-09 ("Yes, commit"); every number below is
-copied from the file it cites. Chapter 15 asks to keep five kinds of evidence apart, so each section below is one
+copied from the file it cites. *Updated 2026-12-12 by Claude Code:* the rows marked with that date, and the last
+section. Chapter 15 asks to keep five kinds of evidence apart, so each section below is one
 kind. A claim in the report points at a row here, and a row points at its record.
 
 ## 1. Deterministic output on fixtures (the same input gives the same result every time)
 
 | What | Command (from the repo root) | Observed | Record |
 |---|---|---|---|
-| the whole test suite | `python3 -m unittest discover -s tests -t .` | 781 tests, OK, 1 skipped (the private-folder scan, which runs only where my private folder exists; run there with `JOB_AGENT_PRIVATE_DIR` set, it passes), 2026-12-09; 770 before APPROVAL.md 1.3's tests were added that morning (updated 2026-12-12) | this command |
+| the whole test suite | `python3 -m unittest discover -s tests -t .` | 782 tests, OK, 1 skipped (the private-folder scan, which runs only where my private folder exists; run there with `JOB_AGENT_PRIVATE_DIR` set, it passes), 2026-12-12. On 2026-12-09: 781, and 770 before APPROVAL.md 1.3's tests were added that morning. Without git history (the course folder or the zip) a second test is skipped, the check of FILTER.md 1.0's text against commit 66e26d9 (updated 2026-12-12) | this command |
 | my own gate test, written before I read the gate's code | `python3 -m unittest tests.test_aravind_gate` | passes: a changed description refuses the use, the queue stays empty, all three postings come back | [tests/test_aravind_gate.py](../tests/test_aravind_gate.py) |
 | APPROVAL.md's 24 gate cases and the red-team cases | `python3 -m unittest tests.test_approval tests.test_approval_redteam` | pass | the two test files |
 | the gate against the independent checker | `python3 -m unittest tests.test_crosscheck_approval` | pass; on its first run it found one real disagreement (the gate's effects and rollback wording), fixed in 19340f8 | [tests/test_crosscheck_approval.py](../tests/test_crosscheck_approval.py) |
 | planted mistakes | `python3 tools/mutants.py` | 179 of 179 caught, 2026-12-08, 1:02 to 3:35 AM ET, on commit 19340f8 | [js5/MUTANTS-2026-12-08.md](../js5/MUTANTS-2026-12-08.md) |
+| the 3 planted mistakes added with APPROVAL.md 1.3 | `python3 tools/mutants.py --only="JS5 1.3"` | 3 of 3 caught, 2026-12-12, 1:04 to 1:10 AM ET, on commit 3cda91f; on 2026-12-09 each was tried by hand, one by one, with no saved output | [js5/checks-2026-12-12/](../js5/checks-2026-12-12/README.md) |
 | the controlled failure | `python3 tools/controlled_failure.py` | the gate kept counting 4 queued postings while the file held 5; the checker failed the queue check and named the added posting; a later use's queue check would refuse | [js5/CONTROLLED-FAILURE.md](../js5/CONTROLLED-FAILURE.md) |
 | the evaluation | `python3 tools/score_eval.py js5/eval/2026-12-07T044944Z` | the agent skipped 12 of 20 cards; 15 of 20 agree with my labels; Trick B fooled it. 13 of the 20 cards were drawn from kinds meant to be skipped, and the 2 dead cards are skips by kind, not by the filter; of the 8 cards the agent kept, I labeled 3 skip | [RESULTS.md](../js5/eval/2026-12-07T044944Z/RESULTS.md) |
 | the register's shape | `python3 -I tools/check_register.py` | status review-required: no problem, 8 rows routed to review because they are personal | [REGISTER.md](../REGISTER.md) |
+| the packet's ten documents | the course's chapter 15 `validate_packet` on `packet/` | structurally complete, no issues; it adds that evidence, authority and understanding must still be assessed (2026-12-12) | [js5/checks-2026-12-12/validate-packet.txt](../js5/checks-2026-12-12/validate-packet.txt) |
+| every Markdown link inside the repo | `python3 tools/check_links.py` | 0 broken; it proves a target exists, not that it says what the link claims (see the last section) | this command |
 
 ## 2. Code inspection (read, not run)
 
@@ -68,3 +72,25 @@ another day will see other postings.
 | unacceptable: a posting in the queue I did not approve, unseen | did not happen | the checker passes on the real queue; the one unapproved posting, planted in a copy, was caught |
 | unacceptable: contact with anyone, or a host off the list | did not happen | no send path (section 2); every request in the traces went to the three hosts |
 | unacceptable: personal data of others stored, or my private data committed | did not happen | the privacy scan and the private-marker test pass (section 1) |
+
+## Links opened and read (added 2026-12-12)
+
+Chapter 15 treats a link as a claim, and `tools/check_links.py` proves only that each target exists. So Claude Code
+opened 12 links that carry a claim about evidence, chose them by hand (not at random) from the README, the packet and
+REGISTER.md, and read each target on 2026-12-12. All 12 say what the link claims. The other links were not read this
+way.
+
+| Link (from, to) | What the link claims | What the target says |
+|---|---|---|
+| README, to js5/LIVE-DAY-3.md | a yes left unused, then refused as expired | the use of 2026-12-11 was refused: "the yes has expired (rule 4)", exit 3, nothing written |
+| README, to js5/eval/2026-12-07T044944Z/README.md | my labels frozen first | the kit was made before any label; the card kinds stay sealed until the labels are committed |
+| audit note, to js5/review/2026-12-09T075807Z/README.md | the review's brief and report, word for word | PROMPT.md is the brief word for word (two local paths masked); FINDINGS.md the report, 14 findings |
+| audit note, to pre-mortem.md | it names an unapproved posting in Jane's queue as the failure I would trigger | its section "The failure I will trigger" predicts exactly that |
+| this page, to js5/MUTANTS-2026-12-08.md | 179 of 179 caught, 1:02 to 3:35 AM ET, commit 19340f8 | the log starts 1:02 AM at 19340f8 and ends "179 of 179 planted mistakes caught", 3:35 AM |
+| this page, to js5/CONTROLLED-FAILURE.md | the gate kept counting 4 while the file held 5; the checker named the added posting | the same, with the checker's output word for word |
+| this page, to RESULTS.md | 12 of 20 skipped, 15 of 20 agree | the same counts |
+| gates.md, to js5/checker-helper/README.md | the helper opened no file in `job_agent/` | "Neither helper opened any file in `job_agent/` or either gate test file" |
+| REGISTER.md, to js5/TERMS-OF-USE-2026-12-09.md | the boards' terms were read by a model | a web-fetch subagent read each provider's API docs and terms page; condensed |
+| this page, to LIVE-DAY-3.md (success condition 2) | a yes left unused was refused as expired, nothing written | the same |
+| README, to js4/README.md | JS4's documents and README are in js4/ | JS4's README, moved there on 2026-12-09, text unchanged |
+| SOURCES.md, to js5/attack/2026-12-07T044037Z/README.md | the attack's brief and report, word for word | PROMPT.md and REPORT.md, word for word, with times |

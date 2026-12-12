@@ -67,6 +67,10 @@ containing around 4,920 words is a lot to review in one sitting. My measured tim
 prove that I read every posting fully, especially since I used AI assistance to review the postings." The limit is now
 3, and I review each full posting myself (APPROVAL.md 1.3, approved 5:23 AM).
 
+*Claude Code, from the record (added 2026-12-12):* its chat message to me at 4:30 AM ET on 2026-12-09 marked option
+(a) "recommended": rule 5 "records 3 min 58 s as the one real measurement and keeps the limit of 5 postings". The chat
+is on this laptop, not in the repo (REGISTER.md, Places).
+
 **Accepted, changed or rejected from Claude.** Claude Code first recommended deleting my visa facts from Jane's
 profile, then found the same line in 205 files and two documents and withdrew it; I chose to keep the line and mark
 it personal in the register instead. I accepted its fact check of my prediction (I had named the wrong cards in item

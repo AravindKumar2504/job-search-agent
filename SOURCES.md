@@ -17,6 +17,8 @@ parts are which.
 | The independent checker, written from APPROVAL.md by a helper told not to open the gate's code, then brought to the approved 1.1 by a second | 2026-12-07, 04:39 to 05:10 and 22:47 to 23:03 | [js5/checker-helper/](js5/checker-helper/README.md): both briefs, word for word, and every file each opened |
 | The outside review of the frozen commit c6129b2 | 2026-12-09, from 07:58 | [js5/review/2026-12-09T075807Z/](js5/review/2026-12-09T075807Z/README.md): its brief and 14 findings, word for word |
 | A web-fetch subagent that read the three providers' public API docs and terms pages | 2026-12-09 | [js5/TERMS-OF-USE-2026-12-09.md](js5/TERMS-OF-USE-2026-12-09.md), condensed |
+| A strict review before upload: a fresh subagent graded the repo against the JS5 brief's rubric and the graders' comments on my earlier assignments *(added 2026-12-12)* | 2026-12-12, from 05:37 | not kept in the repo, because it quotes graders' comments on my earlier work; what changed because of it is in commit `3cda91f` and the one after it, each change marked "updated 2026-12-12" |
+| A comparison with six classmates' JS5 folders posted in the course's repository, for ideas on making this one easier to use: a fresh subagent read them *(added 2026-12-12)* | 2026-12-12, from 05:37 | not kept in the repo. No text or code was taken from them; the ideas used were the outcome first in the README, a two-command check, run kinds, index pages and a "what changed" column |
 
 ## What JS5 started from
 
@@ -27,10 +29,15 @@ Engine.
 ## What was read or used
 
 - The JS5 brief, "The Gate, the Register, and the Supervised Run" (INFO 7375, Fall 2026), and the course's chapters
-  13 (the approval gate) and 15 (the supervised capstone: the packet, the claim-to-evidence graph and the Gap Account).
+  13 (the approval gate), 14 (the register: labels, retention and the four verbs that REGISTER.md and
+  `tools/check_register.py` use; added 2026-12-12) and 15 (the supervised capstone: the packet, the claim-to-evidence
+  graph and the Gap Account).
 - The course's chapter 15 packet validator (`lessons/15-supervised-capstone/code/main.py`, `validate_packet`), run
-  on [packet/](packet/) to check that all ten documents are present.
+  on [packet/](packet/) to check that all ten documents are present; its answer of 2026-12-12 is saved in
+  [js5/checks-2026-12-12/validate-packet.txt](js5/checks-2026-12-12/validate-packet.txt).
 - The course's Frictional guide, for FRICTIONAL.md.
+- The graders' comments on my JS1 to JS4, from Canvas, for what to fix before this upload. An AI browsing agent
+  (Google Antigravity) copied the pages out for Claude Code, read only; it wrote nothing here (added 2026-12-12).
 - Three public job-board APIs, read without a login, by the watchers and by the gate's fresh fetch at use:
   `https://api.ashbyhq.com/posting-api/job-board/openai`,
   `https://boards-api.greenhouse.io/v1/boards/verkada/jobs?content=true` (and the made-up board

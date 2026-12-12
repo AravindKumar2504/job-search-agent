@@ -74,25 +74,26 @@ Developer Productivity (card 12) was R5's false reject, the case item 3 names
 A fresh Claude subagent reviewed the repo frozen at c6129b2 on 2026-12-09, from 2:58 AM ET, without opening this
 file. Its brief and its report are kept word for word in
 [js5/review/2026-12-09T075807Z/](../js5/review/2026-12-09T075807Z/README.md); each finding's evidence is in
-[FINDINGS.md](../js5/review/2026-12-09T075807Z/FINDINGS.md). The left column is the reviewer's title, word for word;
-the right column is my verdict, word for word, given on 2026-12-09.
+[FINDINGS.md](../js5/review/2026-12-09T075807Z/FINDINGS.md). The first column is the reviewer's title, word for word;
+the second is my verdict, word for word, given on 2026-12-09. The third, added on 2026-12-12 by Claude Code from the
+commits, says what changed after each verdict and what did not.
 
-| The reviewer's finding (its severity) | My verdict |
-|---|---|
-| 1. Several pieces the brief requires are missing at this commit (high) | Genuine — Required deliverables were missing from the frozen commit. They still need to be completed before submission. |
-| 2. The recovery from the controlled failure is weaker than it says (medium-high) | Genuine — Editing both the decision record and queue can fool the checker. The recovery does not fully protect against deliberate file changes. |
-| 3. The measured review time contradicts "read in full", and the replanning trigger was not acted on (medium) | Genuine — The measured review time was far below the expected time, but the rule 5 review-time trigger was not followed. |
-| 4. The packet contradicts itself on the tricks (medium-low) | Genuine — The documents incorrectly say both tricks fooled the agent. Only Trick B did so before the reveal. |
-| 5. The brief's "unacceptable" outcome can happen by design, and "did not happen" rests on a check with no saved output (medium) | Genuine — The day-2 check lacks saved evidence, and the queue can still be edited after approval. |
-| 6. Live day 2 showed almost nothing live (low-medium) | Genuine — Day 2 did not test an open approval expiring or being refused, and the checker was not run against the real files. |
-| 7. The skip-rate framing flatters the agent (low-medium) | Genuine — The evaluation set is biased toward skip cases, and the dead-posting results do not measure the filter itself. |
-| 8. REGISTER.md's deferral case cites rules that say something else (low-medium) | Genuine — REGISTER.md contradicts the approval rules about whether the case should be skipped or escalated. |
-| 9. The claim that the checker's author never read the gate is unrecorded (low-medium) | Genuine — There is no saved record proving the checker was developed independently without reading the gate code. |
-| 10. The boards' terms of use were never checked (low-medium) | Genuine — The boards' terms of use remain unchecked. Disclosing this limitation does not resolve it. |
-| 11. Small inconsistencies (low) | Genuine — These documentation mismatches should be corrected so the project records are consistent. |
-| 12. "179 planted mistakes" is cited as gate testing, but most are not about the gate (low) | Genuine — The 179 planted mistakes include tests unrelated to the gate, so using the whole number as gate evidence is misleading. |
-| 13. The privacy scan failed for about 9 hours, and the live-day record says nothing about it (low) | Genuine — The privacy scan was failing for approximately nine hours, and that was not reported in the live-day record. |
-| 14. Jane's profile carries a fact about the author (low) | Genuine — The fictional persona file contains real personal immigration information in its comment, creating a privacy issue and incorrect data classification. |
+| The reviewer's finding (its severity) | My verdict | What changed (Claude Code, from the commits) |
+|---|---|---|
+| 1. Several pieces the brief requires are missing at this commit (high) | Genuine — Required deliverables were missing from the frozen commit. They still need to be completed before submission. | Added after the frozen commit: the claim graph with its removed orphan claim (`23a48cd`), the Gap Account (`3743314`), the README and SOURCES (`792e22f`); on 2026-12-11 my decision, the tasks I hand over and keep, the sign-off and the Frictional entries (`a299fe7`). |
+| 2. The recovery from the controlled failure is weaker than it says (medium-high) | Genuine — Editing both the decision record and queue can fool the checker. The recovery does not fully protect against deliberate file changes. | Stated, not fixed: APPROVAL.md 1.3 (rule 1 and Section 9) says the check misses a queue edited together with the decision record (`8b26d34`). Nothing protects the files on this laptop. |
+| 3. The measured review time contradicts "read in full", and the replanning trigger was not acted on (medium) | Genuine — The measured review time was far below the expected time, but the rule 5 review-time trigger was not followed. | Rule 5 revised from 5 to 3 postings a sitting; the review time is recorded and never taken as proof of reading (APPROVAL.md 1.3, `8b26d34`). My words on how I read are in LIVE-DAY-1.md. |
+| 4. The packet contradicts itself on the tricks (medium-low) | Genuine — The documents incorrectly say both tricks fooled the agent. Only Trick B did so before the reveal. | The packet now says Trick B fooled the agent, and Trick A only after the reveal, with Trick A's rerun saved (`a951aac`). |
+| 5. The brief's "unacceptable" outcome can happen by design, and "did not happen" rests on a check with no saved output (medium) | Genuine — The day-2 check lacks saved evidence, and the queue can still be edited after approval. | Day 2's checks on the real files are saved in js5/day2/ (`a951aac`). A queued posting that changes on its board later is still known gap 1, kept. |
+| 6. Live day 2 showed almost nothing live (low-medium) | Genuine — Day 2 did not test an open approval expiring or being refused, and the checker was not run against the real files. | Day 2's independent check on the real files saved (`a951aac`); live day 3 left a yes unused, and its use was refused as expired on 2026-12-11 (`5fa5dec`, `a009420`). |
+| 7. The skip-rate framing flatters the agent (low-medium) | Genuine — The evaluation set is biased toward skip cases, and the dead-posting results do not measure the filter itself. | The card mix is stated beside the skip rate: 13 of the 20 cards came from kinds meant to be skipped (claim C16, `a951aac`). |
+| 8. REGISTER.md's deferral case cites rules that say something else (low-medium) | Genuine — REGISTER.md contradicts the approval rules about whether the case should be skipped or escalated. | The register's stop-and-ask case is now a posting with export-control restrictions (REGISTER.md, Deferral, `a951aac`). |
+| 9. The claim that the checker's author never read the gate is unrecorded (low-medium) | Genuine — There is no saved record proving the checker was developed independently without reading the gate code. | Both helpers' briefs and every file each opened are saved in js5/checker-helper/ (`a951aac`). |
+| 10. The boards' terms of use were never checked (low-medium) | Genuine — The boards' terms of use remain unchecked. Disclosing this limitation does not resolve it. | A model read the three boards' terms and API docs (js5/TERMS-OF-USE-2026-12-09.md, `a951aac`). No legal reading, so it stays open (section 5; Gap Account, gap 7). |
+| 11. Small inconsistencies (low) | Genuine — These documentation mismatches should be corrected so the project records are consistent. | Corrected (`a951aac`); more stale lines found and corrected on 2026-12-12 (`3cda91f`). |
+| 12. "179 planted mistakes" is cited as gate testing, but most are not about the gate (low) | Genuine — The 179 planted mistakes include tests unrelated to the gate, so using the whole number as gate evidence is misleading. | gates.md now cites the gate's own 67 planted mistakes, part of the 179-mistake run (`a951aac`). |
+| 13. The privacy scan failed for about 9 hours, and the live-day record says nothing about it (low) | Genuine — The privacy scan was failing for approximately nine hours, and that was not reported in the live-day record. | Recorded in LIVE-DAY-1.md and in section 4 above (`a951aac`). |
+| 14. Jane's profile carries a fact about the author (low) | Genuine — The fictional persona file contains real personal immigration information in its comment, creating a privacy issue and incorrect data classification. | The line is kept, by my choice; REGISTER.md marks it personal, published by me, and counts the 205 files that copy it (`a951aac`). |
 
 **Genuine: 14. False positive: 0.**
 

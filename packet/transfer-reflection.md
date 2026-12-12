@@ -6,12 +6,17 @@ in sentences from the record.
 
 ## My decision: ship, narrow, defer or stop
 
-**Narrow.** I will use this agent for my own search only as a board watcher and a shortlist behind the gate: at most
-3 postings a sitting, each read in full by me before any yes, and never a keep from the filter taken on trust.
+**Narrow.** I will use this agent for my own search only as a board watcher and a shortlist behind the gate, once the
+gate is built into my private mode (JS5 did not build it: APPROVAL.md, "Files for the course run"): at most 3
+postings a sitting, each read in full by me before any yes, and never a keep from the filter taken on trust.
 Clearance, export-control and other eligibility questions go to the employer or Northeastern's Office of Global
 Services, not to the agent. Not ship, because the filter disagreed with my labels on 5 of 20 cards and Trick B fooled
-it; not stop, because the gate held on all three live days: exactly what I approved reached the queue, a deferred
-posting stayed out, and an unused yes expired and was refused (live day 3).
+it; not stop, because the gate held each time it was used: on live day 1 exactly what I approved reached the queue
+and a deferred posting stayed out, and on live day 3 an unused yes expired and was refused.
+
+*Corrected 2026-12-12 by Claude Code, in its own sentences, not in my choice:* this paragraph said the gate held "on
+all three live days", but live day 2 had no decision for it to hold; and it did not say that the gate is not yet
+built into my private mode.
 
 The record behind it:
 

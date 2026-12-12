@@ -14,7 +14,8 @@ where the line is drawn and why.
 | Lever, `api.lever.co` (Palantir) | the same | public | the same |
 | `persona/jane-doe.json` | Jane Doe's profile | synthetic | written for the course; marked fictional in the file |
 | test fixtures and the two tricks | made-up postings and answers | synthetic | written by Claude Code; the tricks' ideas and labels are mine ([APPROVAL.md](../APPROVAL.md), rule 8) |
-| my decisions, labels and notes | approvals, refusals, reasons, review times, labels, Frictional notes | personal | written by me through the gate's commands or in chat, kept word for word |
+| my decision records and my notes | approvals, refusals, reasons and review times in the gate's records; my Frictional notes | personal | written by me through the gate's commands or in chat, kept word for word |
+| my labels, verdicts and sign-off | my 20 labels for the evaluation cards, my verdicts on the outside review, my sign-off | public: judgments about public postings for a fictional applicant, published by me (REGISTER.md's label policy) | written by me, kept word for word. *Updated 2026-12-12: this row and the one above were one row that labeled my labels personal, while REGISTER.md labels them public; Claude Code split it to match the register.* |
 | my private folder | my real résumé values, my applications list, the daily digest | personal | outside every repo, on this laptop only ([PERSONAL.md](../PERSONAL.md)) |
 
 The board list is [boards.json](../boards.json). The three hosts are the only ones the agent may reach: GET only,
