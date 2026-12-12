@@ -2,8 +2,10 @@
 
 Written 2026-12-08, before the supervised run (JS5). Claude Code drafted it from the files each gate lives in; I read
 and approved it on 2026-12-08 ("Yes, commit"). The [plan](plan.md) names the gate each step goes through.
+*Updated after the run:* on 2026-12-09 (`a951aac`, `8b26d34`) the version line, the budget (5 to 3 postings), the
+planted-mistake count and the checker helper's wording; on 2026-12-12 the version line, to 1.3.
 
-## The approval gate ([APPROVAL.md](../APPROVAL.md) v1.2, approved by me 2026-12-09)
+## The approval gate ([APPROVAL.md](../APPROVAL.md) v1.3, approved by me 2026-12-09)
 
 The one consequential action in this project is writing a posting to Jane's apply queue. This gate decides it.
 

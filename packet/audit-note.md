@@ -1,9 +1,9 @@
 # Audit note: what critique found, what I did about it, and what is still open
 
 Written 2026-12-09 (JS5). Claude Code drafted the parts that come from the record, and I read and
-approved them on 2026-12-09 ("Yes, commit"). The parts that must be mine are
-marked **waiting for me**: my prediction of what the reviewer will find (written before the review), my verdict on
-each finding, the Gap Account and the sign-off.
+approved them on 2026-12-09 ("Yes, commit"). The parts that must be mine were marked "waiting for me" until I
+wrote them: my prediction of what the reviewer will find (2026-12-09, 2:57 AM ET, before the review), my verdict on
+each finding (4:29 AM), the Gap Account (5:46 AM) and the sign-off (2026-12-11). *(Updated 2026-12-12.)*
 
 ## 1. My prediction of what the reviewer will find
 
@@ -39,7 +39,8 @@ Developer Productivity (card 12) was R5's false reject, the case item 3 names
 ## 3. Failed cases
 
 - **The pre-mortem predicted it, and the run demonstrated it:** the [pre-mortem](pre-mortem.md) names a posting in
-  Jane's queue that I did not approve as its lead failure; the controlled failure planted exactly that, the gate
+  Jane's queue that I did not approve as the failure it would trigger (the section after its lead entry; corrected
+  2026-12-12, this line said "lead failure", and the lead entry is a posting that changed after my yes); the controlled failure planted exactly that, the gate
   missed it, and the independent checker caught it.
 - **The filter's three weaknesses, shown on real postings:** R4 reads only the part of a title before the comma
   (cards 15 and 19, and Trick A); R5 rejects the words "security clearance" even where the sentence says it is not
@@ -62,7 +63,8 @@ Developer Productivity (card 12) was R5's false reject, the case item 3 names
 - A queued posting is never checked again (APPROVAL.md Section 9, known gap 1, kept).
 - Inline tags are dropped, so struck-through text can read as its opposite (known gap 2, kept).
 - The filter's R2, R4 and R5 weaknesses above are not fixed in JS5.
-- Nobody has read the three job boards' terms of use.
+- Nobody has given the three job boards' terms of use a legal reading: a model read the terms pages and API docs on
+  2026-12-09 ([js5/TERMS-OF-USE-2026-12-09.md](../js5/TERMS-OF-USE-2026-12-09.md)). *(Updated 2026-12-12.)*
 - How closely I read each posting cannot be checked: the clock measures time, not reading.
 - Claude Code's transcripts on this laptop are not cleaned up, and the conversations go to Anthropic
   ([REGISTER.md](../REGISTER.md)).
@@ -138,10 +140,12 @@ structural gap for this review. "Structural" means for this kind of reviewer and
 - **2.** The seal's SHA-256 was published before I labeled, but the sealed file sat unencrypted in the repo (the reviewer's "could not check").
 - **3.** My words of 2026-12-09 are in LIVE-DAY-1.md, and rule 5 now says the clock is never proof (APPROVAL.md 1.3).
 - **4.** Each saved answer carries its SHA-256, but no outside timestamp.
-- **6.** Not done yet: nothing is posted or uploaded.
+- **6.** When the course folder and the Canvas zip were built, Claude Code compared them file for file: identical,
+  and the tests pass from the unzipped zip. The upload itself can be checked only after I submit. *(Updated 2026-12-12.)*
 - **7.** A model read the terms pages and API docs on 2026-12-09 (js5/TERMS-OF-USE-2026-12-09.md); that is not a legal review.
 - **8.** This is the register's stop-and-ask case (REGISTER.md, Deferral).
-- **11.** Not done yet: no second reviewer has looked.
+- **11.** No second, differently built reviewer has looked. On 2026-12-12 two more Claude subagents reviewed the
+  submission before upload ([SOURCES.md](../SOURCES.md)); they are the same kind of reviewer, so this gap stays open. *(Updated 2026-12-12.)*
 
 **Overall, in my words:** the repository review was useful, but it cannot establish everything about my personal
 decisions, real-world eligibility or the way I would use this agent. I remain responsible for those decisions and for

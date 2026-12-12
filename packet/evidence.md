@@ -8,7 +8,7 @@ kind. A claim in the report points at a row here, and a row points at its record
 
 | What | Command (from the repo root) | Observed | Record |
 |---|---|---|---|
-| the whole test suite | `python3 -m unittest discover -s tests -t .` | 770 tests, OK, 1 skipped (the private-folder scan, which runs only where my private folder exists; run there with `JOB_AGENT_PRIVATE_DIR` set, it passes), 2026-12-09 | this command |
+| the whole test suite | `python3 -m unittest discover -s tests -t .` | 781 tests, OK, 1 skipped (the private-folder scan, which runs only where my private folder exists; run there with `JOB_AGENT_PRIVATE_DIR` set, it passes), 2026-12-09; 770 before APPROVAL.md 1.3's tests were added that morning (updated 2026-12-12) | this command |
 | my own gate test, written before I read the gate's code | `python3 -m unittest tests.test_aravind_gate` | passes: a changed description refuses the use, the queue stays empty, all three postings come back | [tests/test_aravind_gate.py](../tests/test_aravind_gate.py) |
 | APPROVAL.md's 24 gate cases and the red-team cases | `python3 -m unittest tests.test_approval tests.test_approval_redteam` | pass | the two test files |
 | the gate against the independent checker | `python3 -m unittest tests.test_crosscheck_approval` | pass; on its first run it found one real disagreement (the gate's effects and rollback wording), fixed in 19340f8 | [tests/test_crosscheck_approval.py](../tests/test_crosscheck_approval.py) |
@@ -32,9 +32,9 @@ kind. A claim in the report points at a row here, and a row points at its record
 |---|---|---|
 | the red-team attack on the gate: a fresh Claude subagent that had not seen the gate being built | 2026-12-07, 04:40 to 04:59 UTC | [js5/attack/2026-12-07T044037Z/](../js5/attack/2026-12-07T044037Z/README.md): 11 holes and 4 kinds of crash, all fixed and tested; 3 spec gaps, one fixed and two kept as known gaps by my decision; one more finding (R1), fixed |
 | the independent checker's code, written by a helper told not to open the gate's code, and its 37 questions about the wording | 2026-12-06 to 2026-12-07 | [tools/check_approval.py](../tools/check_approval.py); its briefs and every file it opened: [js5/checker-helper/](../js5/checker-helper/README.md); the answers are in APPROVAL.md 1.1's changelog |
-| the reviewer's audit | not yet run | [audit-note.md](audit-note.md) |
+| the outside review: a fresh Claude subagent given the frozen candidate commit | 2026-12-09, 2:58 to about 3:05 AM ET (updated 2026-12-12; this row said "not yet run") | [js5/review/2026-12-09T075807Z/](../js5/review/2026-12-09T075807Z/README.md): 14 findings; my verdicts in [audit-note.md](audit-note.md), section 6 |
 
-The supervised run itself used no model output: no Claude call was made by the agent on either live day.
+The supervised run itself used no model output: no Claude call was made by the agent on any of the three live days (updated 2026-12-12; this said "either live day").
 
 ## 4. Human observation (mine, recorded when it happened)
 

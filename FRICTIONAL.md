@@ -72,8 +72,9 @@ profile, then found the same line in 205 files and two documents and withdrew it
 it personal in the register instead. I accepted its fact check of my prediction (I had named the wrong cards in item
 2).
 
-**Live day 3.** At 11:32 PM I decided on the first 3-posting proposal (defer, approve, refuse; 5 minutes 1 second)
-and left it unused so the expiry could be shown live.
+**Live day 3.** Between 11:35 and 11:41 PM I decided on the first 3-posting proposal, made at 11:32 PM (defer,
+approve, refuse; 5 minutes 1 second), and left it unused so the expiry could be shown live. (Corrected 2026-12-12:
+this said I decided at 11:32 PM.)
 
 **Still unsure, in my Gap Account's words.** "The reviewer cannot determine whether a particular job's clearance or
 export-control wording actually makes someone in Jane's situation ineligible", and Claude reviewed work Claude Code
@@ -88,7 +89,7 @@ verdicts `5d9de51`; APPROVAL.md 1.3 `8b26d34`; my Gap Account `3743314`; live da
 queue. I chose my decision (narrow), the task to hand over (watching the boards), the task to keep (judging fit and
 eligibility) and to sign.
 
-**Evidence:** the expiry `a009420`; the decision and sign-off in this commit.
+**Evidence:** the expiry `a009420`; the decision and sign-off in `a299fe7`.
 
 # Job-Search Agent 4
 
